@@ -50,6 +50,17 @@
   --shadow-lg: 0 24px 60px rgba(27, 36, 48, 0.16);
 
   --header-h: 116px;
+
+  /* ---- Trust-first roles (brand colours only) ----
+     The brand has no yellow or orange, so the call colour is the brand sky
+     blue with navy text (white on sky fails WCAG AA). */
+  --role-dark: var(--krs-navy);
+  --role-accent: var(--krs-royal);
+  --role-call: var(--krs-sky);
+  --role-call-ink: var(--krs-navy);
+  --role-success: var(--success);
+  --wrap: 1520px;
+  --gutter: clamp(16px, 3vw, 40px);
 }
 
 /* ---------- Reset ---------- */

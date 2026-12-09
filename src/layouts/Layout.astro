@@ -13,6 +13,7 @@ interface Props {
   ogImage?: string;
   breadcrumbs?: BreadcrumbItem[];
   noindex?: boolean;
+  preloadImage?: string;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   ogImage = "/images/rendering-kent-hero.jpg",
   breadcrumbs,
   noindex = false,
+  preloadImage,
 } = Astro.props;
 
 const pageUrl = canonicalUrl(path);
@@ -63,6 +65,7 @@ const business = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImageUrl} />
 
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

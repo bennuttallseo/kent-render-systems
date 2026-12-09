@@ -1,0 +1,151 @@
+---
+import { business } from "../../data/business";
+
+interface Faq {
+  q: string;
+  // Plain text, or HTML when rich is true (internal links only).
+  a: string;
+  rich?: boolean;
+}
+
+interface Props {
+  id?: string;
+  heading?: string;
+  faqs: Faq[];
+}
+
+const { id = "faq", heading = "Questions people ask Jack", faqs } = Astro.props;
+---
+
+<section class="faq" id={id}>
+  <div class="container faq-grid">
+    <div class="faq-main">
+      <p class="eyebrow">FAQs</p>
+      <h2>{heading}</h2>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>
+              <span>{f.q}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            {f.rich ? <p set:html={f.a} /> : <p>{f.a}</p>}
+          </details>
+        ))}
+      </div>
+    </div>
+    <aside class="faq-side">
+      <div class="faq-panel">
+        <h3>Still not sure?</h3>
+        <p>Ask {business.owner} directly. He will tell you straight which render suits your walls.</p>
+        <a class="faq-call" href={business.phoneHref}>Call {business.phone}</a>
+        <a class="faq-quote" href="#quote">Or get a free quote</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .faq {
+    background: var(--white);
+    padding-block: clamp(56px, 4vw + 36px, 104px);
+  }
+  .faq-grid {
+    display: grid;
+    gap: 36px;
+    align-items: start;
+  }
+  .faq-grid > * {
+    min-width: 0;
+  }
+  @media (min-width: 960px) {
+    .faq-grid {
+      grid-template-columns: 1fr 360px;
+      gap: clamp(40px, 5vw, 96px);
+    }
+    .faq-side {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+  }
+  .faq-main h2 {
+    margin-bottom: 24px;
+  }
+  .faq-list {
+    display: grid;
+    gap: 10px;
+  }
+  .faq-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+  .faq-item[open] svg {
+    transform: rotate(180deg);
+  }
+  .faq-item p {
+    margin: 0;
+    padding: 0 20px 20px;
+    color: var(--ink-soft);
+  }
+  .faq-item p :global(a) {
+    color: var(--krs-deep);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .faq-panel {
+    background: var(--terracotta-soft);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+  }
+  .faq-panel h3 {
+    margin: 0 0 8px;
+  }
+  .faq-panel p {
+    color: var(--ink-soft);
+  }
+  .faq-call {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    border-radius: 999px;
+    background: var(--role-call);
+    color: var(--role-call-ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .faq-quote {
+    display: block;
+    margin-top: 14px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--krs-deep);
+  }
+  .faq-quote:hover {
+    text-decoration: underline;
+  }
+</style>

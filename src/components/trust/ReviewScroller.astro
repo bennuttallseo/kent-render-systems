@@ -1,0 +1,333 @@
+---
+import { reviews, REVIEW_COUNT, GBP_REVIEW_URL, type Review } from "../../data/reviewsConfig";
+
+interface Props {
+  id?: string;
+  // Reviewer names shown first, in this order. Everyone else follows.
+  pinned?: string[];
+  // Reviewer name -> exact phrase from their review to show in bold.
+  highlights?: Record<string, string>;
+  heading?: string;
+}
+
+const {
+  id = "reviews",
+  pinned = [],
+  highlights = {},
+  heading = "What customers say about Jack",
+} = Astro.props;
+
+const ordered: Review[] = [
+  ...pinned.map((n) => reviews.find((r) => r.name === n)).filter((r): r is Review => Boolean(r)),
+  ...reviews.filter((r) => !pinned.includes(r.name)),
+];
+
+// Split review text around its highlight phrase. Words are never changed.
+const parts = (r: Review) => {
+  const phrase = highlights[r.name];
+  if (!phrase) return { before: r.text, phrase: "", after: "" };
+  const i = r.text.indexOf(phrase);
+  if (i < 0) throw new Error(`ReviewScroller: "${phrase}" is not in ${r.name}'s review`);
+  return { before: r.text.slice(0, i), phrase, after: r.text.slice(i + phrase.length) };
+};
+
+const LONG = 210;
+---
+
+<section class="rv" id={id}>
+  <div class="rv-wrap">
+    <div class="rv-head">
+      <div>
+        <p class="eyebrow">Google reviews</p>
+        <h2>{heading}</h2>
+      </div>
+      <p class="rv-summary">
+        <span class="rv-stars" aria-hidden="true">★★★★★</span>
+        <strong>5.0</strong> from {REVIEW_COUNT} Google reviews
+      </p>
+    </div>
+
+    <div class="rv-scroller" role="region" tabindex="0" aria-label="Customer reviews, scroll sideways for more">
+      <ul class="rv-track">
+        {ordered.map((r, i) => {
+          const p = parts(r);
+          return (
+            <li class="rv-card">
+              <div class="rv-top">
+                <span class="rv-stars" aria-hidden="true">★★★★★</span>
+                {r.town && <span class="rv-town">{r.town}</span>}
+              </div>
+              <blockquote class:list={["rv-text", { "rv-text--clamp": r.text.length > LONG }]} id={`rv-text-${i}`}>
+                <p>{p.before}{p.phrase && <strong>{p.phrase}</strong>}{p.after}</p>
+              </blockquote>
+              {r.text.length > LONG && (
+                <button class="rv-more" type="button" data-rv-open={`rv-text-${i}`} data-rv-name={r.name}>
+                  See more
+                </button>
+              )}
+              <p class="rv-name">{r.name}<span>Google review</span></p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <div class="rv-foot">
+      <div class="rv-nav">
+        <button type="button" class="rv-arrow" data-rv-dir="-1" aria-label="Previous reviews">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="rv-arrow" data-rv-dir="1" aria-label="Next reviews">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <a class="rv-leave" href={GBP_REVIEW_URL} target="_blank" rel="noopener">Reviewed us already? Leave yours on Google</a>
+    </div>
+  </div>
+
+  <dialog class="rv-dialog" data-rv-dialog aria-labelledby="rv-dialog-name">
+    <p class="rv-dialog-name" id="rv-dialog-name" data-rv-dialog-name></p>
+    <div class="rv-dialog-body" data-rv-dialog-body></div>
+    <form method="dialog"><button class="rv-close" type="submit">Close</button></form>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".rv").forEach((section) => {
+    const scroller = section.querySelector<HTMLElement>(".rv-scroller");
+    section.querySelectorAll<HTMLButtonElement>("[data-rv-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!scroller) return;
+        const card = scroller.querySelector<HTMLElement>(".rv-card");
+        const step = card ? card.offsetWidth + 18 : scroller.clientWidth;
+        scroller.scrollBy({ left: step * Number(btn.dataset.rvDir), behavior: "smooth" });
+      });
+    });
+
+    const dialog = section.querySelector<HTMLDialogElement>("[data-rv-dialog]");
+    const nameEl = section.querySelector<HTMLElement>("[data-rv-dialog-name]");
+    const bodyEl = section.querySelector<HTMLElement>("[data-rv-dialog-body]");
+    section.querySelectorAll<HTMLButtonElement>("[data-rv-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const src = document.getElementById(btn.dataset.rvOpen || "");
+        if (!dialog || !src || !bodyEl || !nameEl) return;
+        bodyEl.innerHTML = src.innerHTML;
+        nameEl.textContent = `${btn.dataset.rvName}, Google review`;
+        dialog.showModal();
+      });
+    });
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>
+
+<style>
+  .rv {
+    background: var(--sand);
+    padding-block: clamp(56px, 4vw + 36px, 104px);
+    overflow: hidden;
+  }
+  /* About 10% wider than the rest of the content. */
+  .rv-wrap {
+    width: 100%;
+    max-width: calc(var(--wrap) * 1.1);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .rv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-bottom: 28px;
+  }
+  .rv-head h2 {
+    margin: 0;
+  }
+  .rv-summary {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+  .rv-summary strong {
+    color: var(--ink);
+    font-size: 1.15rem;
+  }
+  .rv-stars {
+    color: #f5b301;
+    letter-spacing: 1px;
+  }
+  .rv-scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 12px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .rv-scroller:focus-visible {
+    outline: 3px solid var(--role-call);
+  }
+  .rv-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(270px, 84%);
+    gap: 18px;
+  }
+  @media (min-width: 640px) {
+    .rv-track {
+      grid-auto-columns: calc((100% - 18px) / 2);
+    }
+  }
+  @media (min-width: 1000px) {
+    .rv-track {
+      grid-auto-columns: calc((100% - 54px) / 4);
+    }
+  }
+  .rv-card {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 22px;
+    min-height: 300px;
+  }
+  .rv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rv-town {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--terracotta-soft);
+    color: var(--krs-deep);
+  }
+  .rv-text {
+    margin: 12px 0 0;
+    flex: 1;
+  }
+  .rv-text p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .rv-text strong {
+    color: var(--ink);
+  }
+  .rv-text--clamp p {
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rv-more {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--role-accent);
+    cursor: pointer;
+  }
+  .rv-more:hover {
+    text-decoration: underline;
+  }
+  .rv-name {
+    margin: 16px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+    display: grid;
+  }
+  .rv-name span {
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .rv-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .rv-nav {
+    display: flex;
+    gap: 10px;
+  }
+  .rv-arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .rv-arrow:hover {
+    border-color: var(--role-accent);
+    color: var(--role-accent);
+  }
+  .rv-arrow svg {
+    width: 20px;
+    height: 20px;
+  }
+  .rv-leave {
+    font-weight: 700;
+    color: var(--krs-deep);
+  }
+  .rv-leave:hover {
+    text-decoration: underline;
+  }
+  .rv-dialog {
+    width: min(620px, calc(100vw - 32px));
+    border: 0;
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-lg);
+    color: var(--ink);
+  }
+  .rv-dialog::backdrop {
+    background: rgba(21, 32, 59, 0.6);
+  }
+  .rv-dialog-name {
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .rv-dialog-body :global(p) {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .rv-dialog-body :global(strong) {
+    color: var(--ink);
+  }
+  .rv-close {
+    margin-top: 20px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--role-dark);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

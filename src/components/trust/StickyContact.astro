@@ -1,0 +1,171 @@
+---
+import { business } from "../../data/business";
+
+interface Props {
+  formHref?: string;
+  formLabel?: string;
+}
+
+const { formHref = "#quote", formLabel = "Get a free quote" } = Astro.props;
+const phoneIcon =
+  '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>';
+---
+
+<div class="sc-bar" data-sticky-contact>
+  <a class="sc-btn sc-btn--call" href={business.phoneHref}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={phoneIcon} />
+    Call {business.owner}
+  </a>
+  <a class="sc-btn sc-btn--quote" href={formHref}>{formLabel}</a>
+</div>
+
+<a class="sc-pill" href={business.phoneHref} data-sticky-contact>
+  <span class="sc-pill-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={phoneIcon} />
+  </span>
+  <span class="sc-pill-text">
+    <small>Call {business.owner}, {business.hoursShort}</small>
+    <strong>{business.phone}</strong>
+  </span>
+</a>
+
+<script>
+  // Slide the bar and pill away while any quote form is on screen.
+  const forms = document.querySelectorAll("[data-quote-form]");
+  const bits = document.querySelectorAll<HTMLElement>("[data-sticky-contact]");
+  if (forms.length && "IntersectionObserver" in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+        bits.forEach((b) => b.classList.toggle("is-hidden", visible.size > 0));
+      },
+      { threshold: 0.15 },
+    );
+    forms.forEach((f) => io.observe(f));
+  }
+</script>
+
+<style>
+  .sc-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(21, 32, 59, 0.96);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
+    transition: transform 0.25s ease;
+  }
+  .sc-btn {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.98rem;
+  }
+  .sc-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sc-btn--call {
+    background: var(--role-call);
+    color: var(--role-call-ink);
+  }
+  .sc-btn--quote {
+    background: #fff;
+    color: var(--ink);
+  }
+  .sc-pill {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .sc-bar {
+      display: none;
+    }
+    .sc-pill {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px 10px 10px;
+      border-radius: 999px;
+      background: var(--role-call);
+      color: var(--role-call-ink);
+      box-shadow: 0 12px 30px rgba(21, 32, 59, 0.3);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+  }
+  .sc-pill-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--role-dark);
+    color: #fff;
+    animation: sc-ring 2.4s infinite;
+  }
+  .sc-pill-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sc-pill-text {
+    display: grid;
+    line-height: 1.15;
+  }
+  .sc-pill-text small {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .sc-pill-text strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  @keyframes sc-ring {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(21, 32, 59, 0.45);
+    }
+    60% {
+      box-shadow: 0 0 0 10px rgba(21, 32, 59, 0);
+    }
+  }
+  .sc-bar.is-hidden {
+    transform: translateY(110%);
+  }
+  .sc-pill.is-hidden {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Keep the fixed bar and pill off the last lines of the page. */
+  :global(body:has(.sc-bar)) {
+    padding-bottom: 74px;
+  }
+  @media (min-width: 768px) {
+    :global(body:has(.sc-bar)) {
+      padding-bottom: 0;
+    }
+    :global(body:has(.sc-pill) .site-footer),
+    :global(body:has(.sc-pill) footer) {
+      padding-bottom: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sc-pill-icon {
+      animation: none;
+    }
+  }
+</style>

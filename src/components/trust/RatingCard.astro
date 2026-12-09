@@ -1,0 +1,136 @@
+---
+import { REVIEW_COUNT, findReview } from "../../data/reviewsConfig";
+
+interface Props {
+  // Real reviewer names from reviews.json, shown as initials.
+  reviewers?: string[];
+  href?: string;
+  owner?: string;
+}
+
+const {
+  reviewers = ["Iris", "Gordon Matthews", "Colleen Kadwill", "Liam Guida"],
+  href = "#reviews",
+  owner = "Jack",
+} = Astro.props;
+
+const people = reviewers.map((n) => findReview(n).name);
+const initials = (name: string) =>
+  name
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+const firstName = (name: string) => name.split(" ")[0];
+const more = REVIEW_COUNT - 2;
+---
+
+<a class="rating-card" href={href}>
+  <span class="rc-g" aria-hidden="true">G</span>
+  <span class="rc-score">5.0</span>
+  <span class="rc-main">
+    <span class="rc-stars" aria-hidden="true">★★★★★</span>
+    <span class="rc-count">{REVIEW_COUNT} Google reviews</span>
+  </span>
+  <span class="rc-people">
+    <span class="rc-faces" aria-hidden="true">
+      {people.map((p) => <span class="rc-face">{initials(p)}</span>)}
+    </span>
+    <span class="rc-line">
+      {firstName(people[0])}, {firstName(people[1])} and {more} more rate {owner} 5 stars
+    </span>
+  </span>
+</a>
+
+<style>
+  .rating-card {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 6px 14px;
+    background: var(--white);
+    color: var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 14px 18px;
+    max-width: 460px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .rating-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .rc-g {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--role-accent);
+    border: 2px solid var(--terracotta-soft);
+  }
+  .rc-score {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .rc-main {
+    display: grid;
+    line-height: 1.2;
+  }
+  .rc-stars {
+    color: #f5b301;
+    letter-spacing: 1px;
+  }
+  .rc-count {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .rc-people {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .rc-faces {
+    display: flex;
+    flex: none;
+  }
+  .rc-face {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--role-dark);
+    border: 2px solid #fff;
+    margin-left: -8px;
+  }
+  .rc-face:first-child {
+    margin-left: 0;
+  }
+  .rc-face:nth-child(2) {
+    background: var(--role-accent);
+  }
+  .rc-face:nth-child(3) {
+    background: var(--krs-charcoal);
+  }
+  .rc-face:nth-child(4) {
+    background: var(--krs-deep);
+  }
+  .rc-line {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+</style>

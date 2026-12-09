@@ -1,0 +1,119 @@
+---
+interface Step {
+  title: string;
+  body: string;
+}
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  heading: string;
+  steps: Step[];
+}
+
+const { id, eyebrow = "How it works", heading, steps } = Astro.props;
+---
+
+<section class="tl" id={id}>
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{heading}</h2>
+    </div>
+    <ol class="tl-steps">
+      {steps.map((s, i) => (
+        <li class:list={["tl-step", { "tl-step--last": i === steps.length - 1 }]}>
+          <span class="tl-badge">{String(i + 1).padStart(2, "0")}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .tl {
+    background: var(--sand);
+    padding-block: clamp(56px, 4vw + 36px, 104px);
+  }
+  .tl-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+    position: relative;
+  }
+  .tl-step {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 22px 22px 84px;
+    min-width: 0;
+  }
+  .tl-badge {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    background: var(--role-accent);
+    color: #fff;
+  }
+  /* Dashed line joining the badges (vertical on phones). */
+  .tl-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 42px;
+    top: 66px;
+    bottom: -40px;
+    border-left: 2px dashed var(--krs-steel);
+  }
+  .tl-step h3 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+  }
+  .tl-step p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .tl-step--last {
+    background: var(--role-dark);
+    border-color: var(--role-dark);
+  }
+  .tl-step--last h3 {
+    color: #fff;
+  }
+  .tl-step--last p {
+    color: #c9d3df;
+  }
+  .tl-step--last .tl-badge {
+    background: var(--role-call);
+    color: var(--role-call-ink);
+  }
+  @media (min-width: 1000px) {
+    .tl-steps {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 22px;
+    }
+    .tl-step {
+      padding: 84px 22px 24px;
+    }
+    .tl-step:not(:last-child)::after {
+      left: 66px;
+      right: -22px;
+      top: 43px;
+      bottom: auto;
+      border-left: 0;
+      border-top: 2px dashed var(--krs-steel);
+    }
+  }
+</style>
