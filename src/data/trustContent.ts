@@ -74,3 +74,74 @@ export const ownerTiles = [
         body: "Rendering and plastering across Kent for almost two decades.",
       },
 ];
+
+// Review snippets per page, so each page leads with different, relevant
+// reviews. Every phrase must be an exact quote: the build fails otherwise.
+type Quote = { name: string; phrase: string };
+export interface PageReviews {
+  heroQuote: Quote;
+  // Two names shown on the hero rating card ("X, Y and N more rate Jack 5 stars").
+  raters: [string, string];
+  pinned: string[];
+  highlights: Record<string, string>;
+  pricingQuote?: Quote;
+  contactQuote?: Quote;
+}
+
+export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" | "about", PageReviews> = {
+  home: {
+    heroQuote: { name: "Colleen Kadwill", phrase: "I have had people knock my door to ask who done it for us" },
+    raters: ["Iris", "Gordon Matthews"],
+    pinned: pinnedReviews,
+    highlights: {},
+    contactQuote: { name: "Iris", phrase: "Communication was spot on" },
+  },
+  silicone: {
+    heroQuote: { name: "Gavin Sweeting", phrase: "So pleased we decided to do this it looks amazing." },
+    raters: ["Colleen Kadwill", "Gavin Sweeting"],
+    pinned: ["Colleen Kadwill", "Gavin Sweeting", "Katy Whitehead", "Paula Guida", "Iris", "Liam Guida"],
+    highlights: {
+      "Gavin Sweeting": "Jack is very knowledgeable in what he does.",
+      "Paula Guida": "They did a fantastic job",
+      Iris: "The rendered walls look amazing",
+    },
+    pricingQuote: { name: "Colleen Kadwill", phrase: "Price was very good as well" },
+    contactQuote: { name: "Paula Guida", phrase: "always extremely professional in their work and knowledge of the process" },
+  },
+  monocouche: {
+    heroQuote: { name: "Gordon Matthews", phrase: "has completely transformed the exteriors of both buildings" },
+    raters: ["Gordon Matthews", "Dave Boorman"],
+    pinned: ["Gordon Matthews", "Dave Boorman", "Carl Suter", "Liam Guida", "Ralph Bromley"],
+    highlights: {
+      "Dave Boorman": "talked me through what was the best systems to use on the properties",
+      "Carl Suter": "I couldn't be happier with the results",
+      "Liam Guida": "Their attention to detail was exceptional",
+    },
+    pricingQuote: { name: "Craig Deakin", phrase: "a quality clean job at an affordable price" },
+    contactQuote: { name: "Liam Guida", phrase: "the team was professional, reliable, and took great pride in their work" },
+  },
+  repair: {
+    heroQuote: { name: "Ebony Owen", phrase: "Jack removed the old tiles from the front of our house and rendered it beautifully" },
+    raters: ["Ebony Owen", "Katy Whitehead"],
+    pinned: ["Ebony Owen", "Katy Whitehead", "Gavin Sweeting", "Iris", "Ivan Boorman"],
+    highlights: {
+      "Ebony Owen": "giving it a clean, modern look.",
+      "Katy Whitehead": "as we had existing painted brickwork and render to cover over.",
+      "Gavin Sweeting": "replace the render on our home with Eco rend",
+      Iris: "he was careful to protect the areas I.e windows",
+    },
+    pricingQuote: { name: "Iris", phrase: "Jack was quick at coming round for a site visit and getting back to us with a price." },
+    contactQuote: { name: "Ivan Boorman", phrase: "They turned up on time everyday" },
+  },
+  about: {
+    heroQuote: { name: "Dave Boorman", phrase: "he's very easy to deal with" },
+    raters: ["Craig Deakin", "Ralph Bromley"],
+    pinned: [],
+    highlights: {
+      "Craig Deakin": "have used jack and the team for over 10 years",
+      "Alex Wear, Wear Builders Kent Ltd": "they delivered on time with high quality workmanship",
+      "Dave Boorman": "From start to finish Jack was brilliant",
+      "Ralph Bromley": "Jack and his team have carried out multiple jobs for us.",
+    },
+  },
+};

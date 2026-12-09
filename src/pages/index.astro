@@ -11,7 +11,9 @@ import FaqPanel from "../components/trust/FaqPanel.astro";
 import FinalBand from "../components/trust/FinalBand.astro";
 import StickyContact from "../components/trust/StickyContact.astro";
 import { locationHrefByLabel } from "../data/locationHub";
-import { pinnedReviews, reviewHighlights } from "../data/trustContent";
+import { reviewHighlights, pageReviews } from "../data/trustContent";
+
+const pr = pageReviews.home;
 import "../styles/trust-page.css";
 
 const areaHrefByLabel = locationHrefByLabel;
@@ -284,15 +286,16 @@ const reviewsIntro =
       stats={heroStats}
       ticks={heroPoints}
       ticksTitle="Our credentials"
-      bubble={{ name: "Iris", phrase: "He left a tidy site at the end of each day." }}
+      bubble={pr.heroQuote}
+      raters={pr.raters}
       ghost={{ label: "View Our Work", href: "/projects" }}
     />
 
     <TrustStrip label="Accredited and approved by the UK's leading render manufacturers." />
 
     <ReviewScroller
-      pinned={pinnedReviews}
-      highlights={reviewHighlights}
+      pinned={pr.pinned}
+      highlights={{ ...reviewHighlights, ...pr.highlights }}
       eyebrow="Testimonials"
       heading="What our customers say"
       intro={reviewsIntro}
@@ -633,7 +636,7 @@ const reviewsIntro =
           </p>
         </div>
       </div>
-      <ContactSection />
+      <ContactSection quote={pr.contactQuote} />
     </section>
 
     <StickyContact />

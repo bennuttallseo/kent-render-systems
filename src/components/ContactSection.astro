@@ -2,6 +2,12 @@
 import PullQuote from "./PullQuote.astro";
 import ReviewTrustLine from "./ReviewTrustLine.astro";
 
+interface Props {
+  // An exact phrase from a review in reviews.json.
+  quote?: { name: string; phrase: string };
+}
+const { quote = { name: "Iris", phrase: "Communication was spot on" } } = Astro.props;
+
 const phone = "07707 564597";
 const phoneHref = "tel:+447707564597";
 const email = "info@kentrendersystems.co.uk";
@@ -102,7 +108,7 @@ const icons: Record<string, string> = {
     </ul>
     <div class="contact-trust">
       <ReviewTrustLine />
-      <PullQuote name="Iris" phrase="Communication was spot on" />
+      <PullQuote name={quote.name} phrase={quote.phrase} />
     </div>
     <p class="areas-note">
       We cover Kent and the London border areas, including Bromley and Sidcup.

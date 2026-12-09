@@ -11,6 +11,7 @@ interface Props {
   // Lead contains trusted internal links.
   leadHtml?: boolean;
   ticksTitle?: string;
+  raters?: string[];
   ghost?: { label: string; href: string };
   pill: string;
   image: string;
@@ -25,7 +26,7 @@ interface Props {
   stats?: { value: string; unit: string; label: string }[];
 }
 
-const { ticksTitle, leadHtml = false, ghost, title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips, media, quoteHref = "#quote", stats = [] } = Astro.props;
+const { raters, ticksTitle, leadHtml = false, ghost, title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips, media, quoteHref = "#quote", stats = [] } = Astro.props;
 
 const bubbleReview = findReview(bubble.name);
 if (!bubbleReview.text.includes(bubble.phrase)) {
@@ -53,7 +54,7 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
         <a class="t-ghost" href={ghost?.href ?? quoteHref}>{ghost?.label ?? "Get a free quote"}</a>
       </div>
 
-      <div class="t-rating"><RatingCard /></div>
+      <div class="t-rating"><RatingCard reviewers={raters} /></div>
 
       {ticksTitle && <p class="t-ticks-title">{ticksTitle}</p>}
       {ticks.length > 0 && <ul class="t-ticks">

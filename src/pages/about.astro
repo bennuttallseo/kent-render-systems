@@ -6,7 +6,9 @@ import ReviewScroller from "../components/trust/ReviewScroller.astro";
 import FinalBand from "../components/trust/FinalBand.astro";
 import StickyContact from "../components/trust/StickyContact.astro";
 import { reviews } from "../data/reviewsConfig";
-import { reviewHighlights } from "../data/trustContent";
+import { reviewHighlights, pageReviews } from "../data/trustContent";
+
+const pr = pageReviews.about;
 import "../styles/trust-page.css";
 
 const phone = "07707 564597";
@@ -56,7 +58,8 @@ const pinned = [...builders, ...reviews.filter((r) => r.tags.includes("about")).
       imageAlt="Monocouche render on a white detached house with a tiled roof in Kent"
       media={{ src: heroImage, alt: "Monocouche render on a white detached house with a tiled roof in Kent", width: 472, height: 363 }}
       ticks={[]}
-      bubble={{ name: "Iris", phrase: "He left a tidy site at the end of each day." }}
+      bubble={pr.heroQuote}
+      raters={pr.raters}
       ghost={{ label: "Our Services", href: "/silicone-rendering-kent" }}
     />
 
@@ -98,7 +101,7 @@ const pinned = [...builders, ...reviews.filter((r) => r.tags.includes("about")).
 
     <ReviewScroller
       pinned={pinned}
-      highlights={reviewHighlights}
+      highlights={{ ...reviewHighlights, ...pr.highlights }}
       eyebrow="Testimonials"
       heading="What our customers say"
       intro="Builders and homeowners across Kent trust Jack with their rendering. Here is what a few of them have said about working with Kent Render Systems."

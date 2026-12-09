@@ -14,7 +14,12 @@ const {
   owner = "Jack",
 } = Astro.props;
 
-const people = reviewers.map((n) => findReview(n).name);
+// Named reviewers first, padded with the defaults to four avatars.
+const defaults = ["Iris", "Gordon Matthews", "Colleen Kadwill", "Liam Guida"];
+const people = [...reviewers, ...defaults]
+  .filter((n, i, a) => a.indexOf(n) === i)
+  .slice(0, 4)
+  .map((n) => findReview(n).name);
 const initials = (name: string) =>
   name
     .split(/[\s,]+/)

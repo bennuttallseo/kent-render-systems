@@ -14,7 +14,7 @@ import FinalBand from "./trust/FinalBand.astro";
 import StickyContact from "./trust/StickyContact.astro";
 import { reviews } from "../data/reviewsConfig";
 import "../styles/trust-page.css";
-import { pinnedReviews, reviewHighlights } from "../data/trustContent";
+import { pinnedReviews, reviewHighlights, pageReviews } from "../data/trustContent";
 
 interface Benefit {
   title: string;
@@ -119,8 +119,13 @@ const heroPoints = [
   "Free, no-obligation quotes",
 ];
 
-// Reviews tagged for this service go first, then the usual pinned order.
+// Review snippets for this page (see pageReviews in trustContent.ts).
+const pr = pageReviews[reviewsTag as "silicone" | "monocouche" | "repair"];
+const highlights = { ...reviewHighlights, ...(pr?.highlights ?? {}) };
+
+// This page's chosen reviews first, then others tagged for it, then the usual order.
 const pinned = [
+  ...(pr?.pinned ?? []),
   ...reviews.filter((r) => r.tags.includes(reviewsTag)).map((r) => r.name),
   ...pinnedReviews,
 ].filter((n, i, a) => a.indexOf(n) === i);
@@ -149,14 +154,15 @@ const icons: Record<string, string> = {
     media={{ src: heroImage, alt: heroImageAlt, width: 900, height: 700 }}
     stats={heroStats}
     ticks={heroPoints}
-    bubble={{ name: "Iris", phrase: "He left a tidy site at the end of each day." }}
+    bubble={pr?.heroQuote ?? { name: "Iris", phrase: "He left a tidy site at the end of each day." }}
+    raters={pr?.raters}
     quoteHref="#contact"
     ghost={{ label: "Get Your Free Quote", href: "#contact" }}
   />
 
   <TrustStrip label="Accredited and approved by the UK's leading render manufacturers" />
 
-  <ReviewScroller pinned={pinned} highlights={reviewHighlights} eyebrow="Testimonials" heading="What our customers say" intro={reviewsLead} />
+  <ReviewScroller pinned={pinned} highlights={highlights} eyebrow="Testimonials" heading="What our customers say" intro={reviewsLead} />
 
   <!-- What is it (white) -->
   <section class="sp-section sp-white" id="what-is">
@@ -259,7 +265,7 @@ const icons: Record<string, string> = {
         <h2>{pricingTitle}</h2>
         {pricingParagraphs.map((p) => <p>{p}</p>)}
         <div class="sp-pricing-quote">
-          <PullQuote name="Colleen Kadwill" phrase="Price was very good as well" />
+          <PullQuote {...(pr?.pricingQuote ?? { name: "Colleen Kadwill", phrase: "Price was very good as well" })} />
         </div>
         <a class="sp-btn" href="#contact">Request a Free Quote</a>
       </div>
@@ -282,7 +288,7 @@ const icons: Record<string, string> = {
 
   <!-- Contact (original design) -->
   <section class="section section--sand" id="contact">
-    <ContactSection />
+    <ContactSection quote={pr?.contactQuote} />
   </section>
 
   {relatedService && (
