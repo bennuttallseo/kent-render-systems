@@ -95,7 +95,9 @@ const services = [
     name: "Silicone render",
     tag: "Most popular",
     href: "/silicone-rendering-kent",
-    body: "Flexible, breathable and self-cleaning thin-coat render that resists cracking and holds its colour.",
+    bestFor: "Most homes, older and modern",
+    points: ["Self-cleaning finish", "Flexible, resists cracking", "Holds its colour"],
+    cta: "About silicone render",
     img: "/images/silicone-render-house-kent.jpg",
     alt: "Semi-detached house finished in silicone render in Kent",
     w: 472,
@@ -105,7 +107,9 @@ const services = [
     name: "Monocouche render",
     tag: "One coat",
     href: "/monocouche-rendering-kent",
-    body: "Through-coloured, one-coat render. Hard-wearing, with no painting needed.",
+    bestFor: "A hard-wearing finish you never repaint",
+    points: ["Colour runs all the way through", "Applied in one coat", "No painting needed"],
+    cta: "About monocouche render",
     img: "/images/monocouche-render-detached-house-kent.jpg",
     alt: "Monocouche render on a white detached house with a tiled roof in Kent",
     w: 472,
@@ -115,7 +119,9 @@ const services = [
     name: "Render repair",
     tag: "Cracks and patches",
     href: "/render-repair-kent",
-    body: "Cracked, blown or patchy render and pebbledash repaired and blended back in.",
+    bestFor: "Cracked, blown or patchy walls",
+    points: ["Cracks and blown render fixed", "Pebbledash repaired", "Blended back in"],
+    cta: "About render repair",
     img: "/images/projects/pebble-dash-patch-repair-basecoat-mesh.jpg",
     alt: "Pebble dash patch repair with basecoat and mesh in Kent",
     w: 1200,
@@ -125,7 +131,9 @@ const services = [
     name: "Lime render",
     tag: "Period homes",
     href: "#compare",
-    body: "Breathable lime render for period, heritage and listed buildings.",
+    bestFor: "Period, heritage and listed homes",
+    points: ["Breathable, lets moisture out", "Flexes with the building", "Sympathetic finish"],
+    cta: "Compare render types",
     img: "/images/rendering-terraced-house-kent.jpg",
     alt: "Older terraced period property in Kent",
     w: 472,
@@ -135,7 +143,9 @@ const services = [
     name: "External wall insulation",
     tag: "Warmer walls",
     href: "#quote",
-    body: "Insulation fitted beneath the render, keeping solid-wall homes warmer.",
+    bestFor: "Solid-wall homes that feel cold",
+    points: ["Insulation fitted beneath the render", "Warmer walls", "New render finish on top"],
+    cta: "Ask Jack about EWI",
     img: "/images/external-wall-insulation-render-kent.jpg",
     alt: "External wall insulation render on a single-storey extension with bifold doors in Kent",
     w: 768,
@@ -326,27 +336,13 @@ const faqs = [
 
     <ReviewScroller pinned={pinnedReviews} highlights={reviewHighlights} />
 
-    <MeetOwner
-      image="/images/kent-render-systems-van.jpg"
-      imageAlt="Jack, owner of Kent Render Systems, standing in front of the company van"
-      heading="Meet Jack"
-      intro="When you call, Jack answers. The person who surveys your walls is the renderer who plans the job."
-      tiles={ownerTiles}
-      quote={{ name: "Dave Boorman", phrase: "talked me through what was the best systems to use on the properties" }}
-      location="Based in Whitstable, Kent"
-    />
-
     <!-- Services (white) -->
     <section class="section services" id="services">
       <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow">What Jack does</p>
-            <h2>Render systems for every kind of home</h2>
-          </div>
-          <p class="sec-head-note">
-            Also fitted: acrylic render, modern sand and cement render and insulated render.
-          </p>
+        <div class="sec-head sec-head--center">
+          <p class="eyebrow">Our services</p>
+          <h2>What Jack can do for your home</h2>
+          <p class="sec-head-note">Five ways to render, repair or insulate your walls. Not sure which you need? Jack will tell you at your free survey.</p>
         </div>
         <ul class="svc-grid">
           {services.map((s) => (
@@ -357,16 +353,35 @@ const faqs = [
                   <span class="svc-tag">{s.tag}</span>
                 </span>
                 <span class="svc-body">
-                  <strong>{s.name}</strong>
-                  <span>{s.body}</span>
-                  <span class="svc-more">{s.href.startsWith("#quote") ? "Ask about EWI" : s.href.startsWith("#") ? "Compare renders" : `About ${s.name.toLowerCase()}`} &rarr;</span>
+                  <strong class="svc-name">{s.name}</strong>
+                  <span class="svc-best"><b>Best for:</b> {s.bestFor}</span>
+                  <span class="svc-points">
+                    {s.points.map((pt) => (
+                      <span class="svc-point">{pt}</span>
+                    ))}
+                  </span>
+                  <span class="svc-more">{s.cta} <span aria-hidden="true">&rarr;</span></span>
                 </span>
               </a>
             </li>
           ))}
         </ul>
+        <div class="svc-foot">
+          <p>Also fitted: acrylic render, modern sand and cement render and insulated render.</p>
+          <a class="svc-foot-btn" href="#quote">Get a free quote</a>
+        </div>
       </div>
     </section>
+
+    <MeetOwner
+      image="/images/kent-render-systems-van.jpg"
+      imageAlt="Jack, owner of Kent Render Systems, standing in front of the company van"
+      heading="Meet Jack"
+      intro="When you call, Jack answers. The person who surveys your walls is the renderer who plans the job."
+      tiles={ownerTiles}
+      quote={{ name: "Dave Boorman", phrase: "talked me through what was the best systems to use on the properties" }}
+      location="Based in Whitstable, Kent"
+    />
 
     <!-- Project gallery (soft) -->
     <section class="section gallery" id="projects">
@@ -664,18 +679,41 @@ const faqs = [
   }
 
   /* Services */
+  .sec-head--center {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .sec-head--center .sec-head-note {
+    max-width: 60ch;
+    font-size: 1.05rem;
+  }
   .svc-grid {
     display: grid;
-    gap: 18px;
+    gap: 20px;
   }
   @media (min-width: 640px) {
     .svc-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
+  /* Desktop: three cards on the first row, two wider ones below. */
   @media (min-width: 1100px) {
     .svc-grid {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
+      gap: 24px;
+    }
+    .svc-card {
+      grid-column: span 2;
+    }
+    .svc-card:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+    .svc-card:nth-child(n + 4) .svc-media {
+      aspect-ratio: 16 / 7;
     }
   }
   .svc-card a {
@@ -686,10 +724,12 @@ const faqs = [
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--white);
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(10, 31, 68, 0.06));
+    transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
   }
   .svc-card a:hover {
     box-shadow: var(--shadow-md);
+    border-color: var(--role-accent);
     transform: translateY(-3px);
   }
   .svc-media {
@@ -697,7 +737,7 @@ const faqs = [
     overflow: hidden;
     flex: none;
     display: block;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     background: var(--sand-2);
   }
   .svc-media img {
@@ -709,34 +749,99 @@ const faqs = [
   }
   .svc-tag {
     position: absolute;
-    left: 12px;
-    top: 12px;
-    padding: 5px 10px;
+    left: 14px;
+    top: 14px;
+    padding: 6px 12px;
     border-radius: 999px;
     background: var(--role-dark);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
   }
   .svc-body {
-    display: grid;
-    gap: 6px;
-    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 22px 24px;
     flex: 1;
-    align-content: start;
     color: var(--ink-soft);
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.5;
   }
-  .svc-body strong {
+  .svc-name {
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
     color: var(--ink);
   }
-  .svc-more {
-    margin-top: 6px;
-    font-weight: 700;
+  .svc-best {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--sand);
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .svc-best b {
     color: var(--krs-deep);
+  }
+  .svc-points {
+    display: grid;
+    gap: 6px;
+  }
+  .svc-point {
+    position: relative;
+    padding-left: 28px;
+    color: var(--ink);
+  }
+  .svc-point::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--role-success)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 12px no-repeat;
+  }
+  .svc-more {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: var(--role-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .svc-card a:hover .svc-more {
+    background: var(--role-dark);
+  }
+  .svc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 28px;
+    margin-top: 36px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .svc-foot p {
+    margin: 0;
+  }
+  .svc-foot-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2px solid var(--role-accent);
+    color: var(--role-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .svc-foot-btn:hover {
+    background: var(--role-accent);
+    color: #fff;
   }
 
   /* Gallery */
