@@ -5,14 +5,17 @@ import { trustItems } from "../../data/trustContent";
 
 interface Props {
   label?: string;
+  // Show the Google rating badge at the end of the row.
+  google?: boolean;
 }
-const { label } = Astro.props;
+const { label, google = true } = Astro.props;
+const cols = trustItems.length + (google ? 1 : 0);
 ---
 
 <section class="strip" aria-label="Accreditations">
   <div class="container">
     {label && <p class="strip-label">{label}</p>}
-    <ul class="strip-row">
+    <ul class="strip-row" style={`--strip-cols: ${cols}`}>
       {trustItems.map((t) => (
         <li class="strip-item">
           {flags.manufacturerLogos && t.logo ? (
@@ -25,10 +28,12 @@ const { label } = Astro.props;
           )}
         </li>
       ))}
+      {google && (
       <li class="strip-item strip-item--google">
         <strong><span class="strip-stars" aria-hidden="true">★★★★★</span> 5.0</strong>
         <span>{REVIEW_COUNT} Google reviews</span>
       </li>
+    )}
     </ul>
   </div>
 </section>
@@ -57,7 +62,7 @@ const { label } = Astro.props;
   }
   @media (min-width: 1100px) {
     .strip-row {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(var(--strip-cols, 5), 1fr);
     }
   }
   .strip-item {

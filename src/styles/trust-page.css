@@ -312,3 +312,8 @@
 .sp-split-text .sp-lead {
   margin-bottom: 16px;
 }
+
+.sp-split-text h2,
+.sp-why-intro h2 {
+  margin-bottom: 16px;
+}

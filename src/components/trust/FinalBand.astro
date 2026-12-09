@@ -8,6 +8,8 @@ interface Props {
   eyebrow?: string;
   quoteLabel?: string;
   callLabel?: string;
+  // Body contains trusted internal links.
+  bodyHtml?: boolean;
 }
 const {
   heading = "Get your free rendering quote",
@@ -16,6 +18,7 @@ const {
   eyebrow,
   quoteLabel = "Get a free quote",
   callLabel,
+  bodyHtml = false,
 } = Astro.props;
 ---
 
@@ -24,7 +27,7 @@ const {
     <div>
       {eyebrow && <p class="final-eyebrow">{eyebrow}</p>}
       <h2>{heading}</h2>
-      <p>{body}</p>
+      {bodyHtml ? <p set:html={body} /> : <p>{body}</p>}
     </div>
     <div class="final-actions">
       <a class="f-call" href={business.phoneHref}>{callLabel ?? `Call ${business.phone}`}</a>
@@ -81,6 +84,10 @@ const {
   .final h2 {
     color: #fff;
     margin: 0 0 8px;
+  }
+  .final p :global(a) {
+    color: #fff;
+    text-decoration: underline;
   }
   .final p {
     margin: 0;
