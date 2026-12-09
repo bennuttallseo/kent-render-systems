@@ -1,5 +1,9 @@
 ---
+// Trust-first styling; the copy is the original 404 copy, word for word.
 import Layout from "../layouts/Layout.astro";
+import TrustHero from "../components/trust/TrustHero.astro";
+import StickyContact from "../components/trust/StickyContact.astro";
+import "../styles/trust-page.css";
 
 const phone = "07707 564597";
 const phoneHref = "tel:+447707564597";
@@ -11,6 +15,8 @@ const links = [
   { label: "Areas we cover", href: "/areas-we-cover" },
   { label: "About Jack", href: "/about" },
 ];
+
+const heroImage = "/images/home/hero-silicone-render-bungalow-kent.jpg";
 ---
 
 <Layout
@@ -19,77 +25,84 @@ const links = [
   path="/404"
   noindex
 >
-  <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow">Error 404</p>
-      <h1>Sorry, we can't find that page</h1>
-      <p class="lead">
-        The page may have moved or the link may be out of date. Try one of the
-        pages below, or get in touch and we will help you directly.
-      </p>
-      <div class="page-hero-cta">
-        <a class="btn btn--light" href="/">Back to the homepage</a>
-        <a class="btn btn--on-dark btn--ghost" href={phoneHref}>Call {phone}</a>
-      </div>
-    </div>
-  </section>
+  <div class="trust-page nf-page">
+    <TrustHero
+      title="Sorry, we can't find that page"
+      lead="The page may have moved or the link may be out of date. Try one of the pages below, or get in touch and we will help you directly."
+      pill="Error 404"
+      image={heroImage}
+      imageAlt="Single-storey home finished in white silicone render in Kent"
+      media={{ src: heroImage, alt: "Single-storey home finished in white silicone render in Kent", width: 768, height: 576 }}
+      ticks={[]}
+      showRating={false}
+      ghost={{ label: "Back to the homepage", href: "/" }}
+    />
 
-  <section class="section">
-    <div class="container">
-      <h2>Popular pages</h2>
-      <ul class="nf-links">
-        {links.map((l) => (
-          <li><a href={l.href}>{l.label}</a></li>
-        ))}
-        <li><a href="/contact">Get a free quote</a></li>
-      </ul>
-    </div>
-  </section>
+    <section class="sp-section sp-white">
+      <div class="container">
+        <div class="sp-head">
+          <h2>Popular pages</h2>
+        </div>
+        <ul class="nf-links">
+          {links.map((l) => (
+            <li>
+              <a href={l.href}><strong>{l.label}</strong><span aria-hidden="true">&rarr;</span></a>
+            </li>
+          ))}
+          <li>
+            <a class="nf-quote" href="/contact"><strong>Get a free quote</strong><span aria-hidden="true">&rarr;</span></a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <StickyContact formHref="/contact" />
+  </div>
 </Layout>
 
 <style>
-  .page-hero {
-    background:
-      radial-gradient(900px 420px at 15% 0%, rgba(30, 91, 184, 0.42), transparent 60%),
-      linear-gradient(150deg, #15203b, #1d2c50);
-    color: #e7ecf1;
-    padding-block: clamp(56px, 6vw, 104px);
-  }
-  .page-hero .eyebrow {
-    color: var(--gold);
-  }
-  .page-hero h1 {
-    color: #fff;
-    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.3rem);
-    margin-bottom: 0.45em;
-    max-width: 18ch;
-  }
-  .page-hero .lead {
-    color: #c7d0da;
-    margin-bottom: 30px;
-    max-width: 60ch;
-  }
-  .page-hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
   .nf-links {
-    list-style: none;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    max-width: 1100px;
+    margin: 0 auto;
     padding: 0;
-    margin: 20px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    list-style: none;
   }
   .nf-links a {
-    display: inline-block;
-    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+    padding: 20px 22px;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    font-weight: 600;
+    border-left: 4px solid var(--role-accent);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .nf-links a:hover {
-    border-color: var(--terracotta);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .nf-links strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .nf-links span {
+    font-weight: 700;
+    color: var(--krs-deep);
+  }
+  .nf-links .nf-quote {
+    background: var(--role-accent);
+    border-color: var(--role-accent);
+    color: #fff;
+  }
+  .nf-links .nf-quote span {
+    color: #fff;
   }
 </style>
