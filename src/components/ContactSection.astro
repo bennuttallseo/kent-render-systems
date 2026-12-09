@@ -2,11 +2,29 @@
 import PullQuote from "./PullQuote.astro";
 import ReviewTrustLine from "./ReviewTrustLine.astro";
 
+import { flags, pending } from "../data/homeFlags";
+
 interface Props {
   // An exact phrase from a review in reviews.json.
   quote?: { name: string; phrase: string };
+  // Pre-selects the service in the form (must match one of `services`).
+  service?: string;
 }
-const { quote = { name: "Iris", phrase: "Communication was spot on" } } = Astro.props;
+const { quote = { name: "Iris", phrase: "Communication was spot on" }, service = "" } = Astro.props;
+
+// Enquiries arrive with the service and postcode so Jack can qualify them.
+const services = [
+  "Silicone render",
+  "Monocouche render",
+  "Lime render",
+  "Render repair",
+  "External wall insulation",
+  "Not sure yet",
+];
+if (service && !services.includes(service)) throw new Error(`ContactSection: unknown service "${service}"`);
+// Photo uploads need a paid Formspree plan; WhatsApp needs Jack's number.
+const showUpload = flags.photoUpload;
+const showWhatsapp = flags.whatsappPhotos && pending.whatsappNumber;
 
 const phone = "07707 564597";
 const phoneHref = "tel:+447707564597";
@@ -50,6 +68,7 @@ const icons: Record<string, string> = {
       class="contact-form"
       action="https://formspree.io/f/mvzjbqzk"
       method="POST"
+      enctype={showUpload ? "multipart/form-data" : undefined}
       data-contact-form
     >
       <input type="hidden" name="_subject" value="New enquiry from kentrendersystems.co.uk" />
@@ -67,11 +86,36 @@ const icons: Record<string, string> = {
         <label for="cs-phone">Phone</label>
         <input type="tel" id="cs-phone" name="phone" autocomplete="tel" placeholder="Your phone number" />
       </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cs-postcode">Postcode</label>
+          <input type="text" id="cs-postcode" name="postcode" autocomplete="postal-code" autocapitalize="characters" placeholder="e.g. CT5 4QG" required />
+        </div>
+        <div class="field">
+          <label for="cs-service">What do you need?</label>
+          <select id="cs-service" name="service" required>
+            <option value="" disabled selected={!service}>Choose a service</option>
+            {services.map((s) => <option value={s} selected={s === service}>{s}</option>)}
+          </select>
+        </div>
+      </div>
       <div class="field">
         <label for="cs-message">Message</label>
         <textarea id="cs-message" name="message" rows="5" placeholder="Tell us about your project, your property and the work you are considering" required></textarea>
       </div>
+      {showUpload && (
+        <div class="field">
+          <label for="cs-photos">Photos of your walls (optional)</label>
+          <input type="file" id="cs-photos" name="photos" accept="image/*" multiple />
+          <span class="field-hint">Add a few photos for a faster, more accurate quote.</span>
+        </div>
+      )}
       <button class="btn" type="submit">Send Message</button>
+      {showWhatsapp && (
+        <p class="field-hint">
+          Got photos? <a href={`https://wa.me/${pending.whatsappNumber}`} target="_blank" rel="noopener">Send them to Jack on WhatsApp</a>.
+        </p>
+      )}
       <p class="form-note form-note--success" data-form-success hidden>
         Thanks for getting in touch. Your message has been sent and we will get
         back to you as soon as possible.
@@ -155,12 +199,35 @@ const icons: Record<string, string> = {
     font-size: 0.92rem;
     color: var(--ink);
   }
+  .field-row {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 560px) {
+    .field-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .field-hint {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318488f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 18px;
+    padding-right: 44px;
+  }
   .field input,
+  .field select,
   .field textarea {
     font-family: var(--font-body);
     font-size: 1rem;
     color: var(--ink);
-    background: var(--white);
+    background-color: var(--white);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 13px 15px;
@@ -175,6 +242,7 @@ const icons: Record<string, string> = {
     color: var(--muted);
   }
   .field input:focus,
+  .field select:focus,
   .field textarea:focus {
     outline: none;
     border-color: var(--terracotta);

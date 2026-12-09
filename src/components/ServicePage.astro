@@ -288,7 +288,7 @@ const icons: Record<string, string> = {
 
   <!-- Contact (original design) -->
   <section class="section section--sand" id="contact">
-    <ContactSection quote={pr?.contactQuote} />
+    <ContactSection quote={pr?.contactQuote} service={({ silicone: "Silicone render", monocouche: "Monocouche render", repair: "Render repair" } as Record<string, string>)[reviewsTag]} />
   </section>
 
   {relatedService && (
