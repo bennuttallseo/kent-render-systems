@@ -1,6 +1,13 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import Testimonials from "../../components/Testimonials.astro";
+// Trust-first styling; the copy is the original project copy, word for word.
+import TrustHero from "../../components/trust/TrustHero.astro";
+import ReviewScroller from "../../components/trust/ReviewScroller.astro";
+import FinalBand from "../../components/trust/FinalBand.astro";
+import StickyContact from "../../components/trust/StickyContact.astro";
+import { reviews } from "../../data/reviewsConfig";
+import { reviewHighlights, pageReviews } from "../../data/trustContent";
+import "../../styles/trust-page.css";
 
 const area = "Kent";
 const areasHubPage = "/areas-we-cover";
@@ -56,6 +63,11 @@ const gallery = [
   },
 ];
 
+const pr = pageReviews.projPlinth;
+const pinned = [...pr.pinned, ...reviews.filter((r) => r.tags.includes("silicone")).map((r) => r.name)].filter(
+  (n, i, a) => a.indexOf(n) === i,
+);
+
 const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
 ---
 
@@ -70,18 +82,20 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
     { name: `Quartz Render Plinth, ${area}`, path },
   ]}
 >
-  <!-- Hero -->
-  <section class="project-hero">
-    <div class="container project-hero-inner">
-      <div class="project-hero-text">
-        <p class="eyebrow">Completed project</p>
-        <h1>{pageHeading}</h1>
-        <p class="lead">
-          A hard-wearing, stone effect plinth finished with Ecorend QR1 Quartz
-          Render, giving this {area} home a clean base line that is built to
-          handle the British weather.
-        </p>
-        <dl class="project-facts">
+  <div class="trust-page project-page">
+  <TrustHero
+    title={pageHeading}
+    lead={`A hard-wearing, stone effect plinth finished with Ecorend QR1 Quartz Render, giving this ${area} home a clean base line that is built to handle the British weather.`}
+    pill="Completed project"
+    image="/images/projects/quartz-render-plinth-house-front-kent.jpg"
+    imageAlt={`Front of a rendered house in ${area}, with a dark grey quartz render plinth and Kent Render Systems scaffold banner`}
+    media={{ src: "/images/projects/quartz-render-plinth-house-front-kent.jpg", alt: `Front of a rendered house in ${area}, with a dark grey quartz render plinth and Kent Render Systems scaffold banner`, width: 1200, height: 1200 }}
+    ticks={[]}
+    bubble={pr.heroQuote}
+    raters={pr.raters}
+    ghost={{ label: "Get Your Free Quote", href: "/contact" }}
+  >
+        <dl class="project-facts" slot="after-lead">
           {facts.map((f) => (
             <div>
               <dt>{f.label}</dt>
@@ -89,21 +103,10 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
             </div>
           ))}
         </dl>
-      </div>
-      <div class="project-hero-media">
-        <img
-          src="/images/projects/quartz-render-plinth-house-front-kent.jpg"
-          alt={`Front of a rendered house in ${area}, with a dark grey quartz render plinth and Kent Render Systems scaffold banner`}
-          width="1200"
-          height="1200"
-          fetchpriority="high"
-        />
-      </div>
-    </div>
-  </section>
+  </TrustHero>
 
   <!-- The job -->
-  <section class="section">
+  <section class="sp-section sp-white">
     <div class="container narrow">
       <div class="section-head">
         <p class="eyebrow">The job</p>
@@ -130,9 +133,9 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
   </section>
 
   <!-- Why quartz render -->
-  <section class="section section--sand">
+  <section class="sp-section sp-soft">
     <div class="container">
-      <div class="section-head center">
+      <div class="sp-head">
         <p class="eyebrow">Why quartz render</p>
         <h2>Why choose a quartz render plinth?</h2>
       </div>
@@ -151,9 +154,9 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
   </section>
 
   <!-- Gallery -->
-  <section class="section">
+  <section class="sp-section sp-white">
     <div class="container">
-      <div class="section-head center">
+      <div class="sp-head">
         <p class="eyebrow">Project photos</p>
         <h2>The finished plinth</h2>
       </div>
@@ -171,7 +174,7 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
   </section>
 
   <!-- Related -->
-  <section class="section section--sand">
+  <section class="sp-section sp-soft">
     <div class="container narrow">
       <div class="section-head">
         <p class="eyebrow">More from Kent Render Systems</p>
@@ -186,69 +189,43 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
     </div>
   </section>
 
-  <Testimonials tag="silicone" variant="blue" />
+  <ReviewScroller
+    pinned={pinned}
+    highlights={{ ...reviewHighlights, ...pr.highlights }}
+    eyebrow="Testimonials"
+    heading="What our customers say"
+    intro="We are proud of the work we do and the reputation we have built with our clients and homeowners across Kent. Here is what some of them have said on Google."
+  />
 
-  <!-- Final CTA -->
-  <section class="final-cta">
-    <div class="container final-inner">
-      <p class="eyebrow">Free no-obligation quote</p>
-      <h2>Want a finish like this on your home?</h2>
-      <p class="lead">
-        Whether it is a new plinth or a full render, Jack will come out, take a
-        look and give you a free, no-obligation quote.
-      </p>
-      <div class="final-actions">
-        <a class="btn btn--light" href="/contact">Get Your Free Quote</a>
-        <a class="btn btn--on-dark btn--ghost" href={phoneHref}>Call {phone}</a>
-      </div>
-    </div>
-  </section>
+  <FinalBand
+    eyebrow="Free no-obligation quote"
+    heading="Want a finish like this on your home?"
+    body="Whether it is a new plinth or a full render, Jack will come out, take a look and give you a free, no-obligation quote."
+    quoteHref="/contact"
+    quoteLabel="Get Your Free Quote"
+    callLabel={`Call ${phone}`}
+  />
+
+  <StickyContact formHref="/contact" />
+  </div>
 </Layout>
 
 <style>
   /* Hero */
-  .project-hero {
-    background:
-      radial-gradient(900px 420px at 15% 0%, rgba(30, 91, 184, 0.42), transparent 60%),
-      linear-gradient(150deg, #15203b, #1d2c50);
-    color: #e7ecf1;
-    padding-block: clamp(48px, 6vw, 96px);
-  }
-  .project-hero-inner {
-    display: grid;
-    gap: 40px 56px;
-    align-items: center;
-  }
-  @media (min-width: 900px) {
-    .project-hero-inner {
-      grid-template-columns: 1.1fr 0.9fr;
-    }
-  }
-  .project-hero .eyebrow {
-    color: var(--gold);
-  }
-  .project-hero h1 {
-    color: #fff;
-    font-size: clamp(2rem, 1.3rem + 2.8vw, 3.1rem);
-    margin-bottom: 0.45em;
-  }
-  .project-hero .lead {
-    color: #c7d0da;
-    max-width: 58ch;
-  }
   .project-facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 24px;
-    margin-top: 28px;
-    padding-top: 24px;
+    max-width: 620px;
+    margin: 22px 0 0;
+    padding-top: 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
   .project-facts dt {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--gold);
+    color: var(--role-call);
     font-weight: 600;
   }
   .project-facts dd {
@@ -257,20 +234,6 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
     font-weight: 700;
     color: #fff;
   }
-  .project-hero-media {
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  .project-hero-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Body text */
   .narrow {
     max-width: 760px;
   }
@@ -348,32 +311,4 @@ const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
   }
 
   /* Final CTA */
-  .final-cta {
-    background:
-      radial-gradient(900px 420px at 15% 0%, rgba(30, 91, 184, 0.42), transparent 60%),
-      linear-gradient(150deg, #15203b, #1d2c50);
-    color: #e7ecf1;
-    padding-block: clamp(64px, 6vw, 110px);
-    text-align: center;
-  }
-  .final-inner {
-    max-width: 720px;
-    margin-inline: auto;
-  }
-  .final-cta .eyebrow {
-    color: var(--gold);
-  }
-  .final-cta h2 {
-    color: #fff;
-  }
-  .final-cta .lead {
-    color: #c7d0da;
-    margin-bottom: 30px;
-  }
-  .final-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    justify-content: center;
-  }
 </style>

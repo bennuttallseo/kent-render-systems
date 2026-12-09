@@ -88,7 +88,7 @@ export interface PageReviews {
   contactQuote?: Quote;
 }
 
-export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" | "about" | "contact", PageReviews> = {
+export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" | "about" | "contact" | "projects" | "projTonbridge" | "projGarden" | "projPlinth", PageReviews> = {
   home: {
     heroQuote: { name: "Colleen Kadwill", phrase: "I have had people knock my door to ask who done it for us" },
     raters: ["Iris", "Gordon Matthews"],
@@ -154,5 +154,37 @@ export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" |
       "Ivan Boorman": "They turned up on time everyday",
     },
     contactQuote: { name: "Iris", phrase: "Communication was spot on" },
+  },
+  projects: {
+    heroQuote: { name: "Ralph Bromley", phrase: "Always delivering a high standard, professional and tidy." },
+    raters: ["Ralph Bromley", "Alex Wear, Wear Builders Kent Ltd"],
+    pinned: [],
+    highlights: {},
+  },
+  projTonbridge: {
+    heroQuote: { name: "Liam Guida", phrase: "We recently had our house rendered, and the results are outstanding." },
+    raters: ["Liam Guida", "Carl Suter"],
+    pinned: ["Liam Guida", "Carl Suter", "Gordon Matthews", "Iris"],
+    highlights: {
+      "Carl Suter": "From start to finish, they were professional, punctual, and incredibly hardworking.",
+      "Gordon Matthews": "has completely transformed the exteriors of both buildings",
+    },
+  },
+  projGarden: {
+    heroQuote: { name: "Mike Long", phrase: "very professional service from start to finish" },
+    raters: ["Paula Guida", "Ivan Boorman"],
+    pinned: ["Paula Guida", "Mike Long", "Ivan Boorman", "Colleen Kadwill"],
+    highlights: {
+      "Paula Guida": "They did a fantastic job",
+      "Ivan Boorman": "An excellent job, very professional and very clean.",
+    },
+  },
+  projPlinth: {
+    heroQuote: { name: "Lee Pankurst", phrase: "A great service and professional workmanship" },
+    raters: ["Gavin Sweeting", "Ralph Bromley"],
+    pinned: ["Gavin Sweeting", "Lee Pankurst", "Ralph Bromley", "Ebony Owen"],
+    highlights: {
+      "Gavin Sweeting": "We recently had Jack and his team replace the render on our home with Eco rend.",
+    },
   },
 };

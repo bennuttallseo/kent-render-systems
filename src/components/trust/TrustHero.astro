@@ -12,6 +12,8 @@ interface Props {
   leadHtml?: boolean;
   ticksTitle?: string;
   raters?: string[];
+  // Where the rating card links (a reviews section on this page by default).
+  ratingHref?: string;
   ghost?: { label: string; href: string };
   pill: string;
   image: string;
@@ -28,7 +30,7 @@ interface Props {
   stats?: { value: string; unit: string; label: string }[];
 }
 
-const { showRating = true, raters, ticksTitle, leadHtml = false, ghost, title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips, media, quoteHref = "#quote", stats = [] } = Astro.props;
+const { ratingHref = "#reviews", showRating = true, raters, ticksTitle, leadHtml = false, ghost, title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips, media, quoteHref = "#quote", stats = [] } = Astro.props;
 
 const bubbleReview = bubble ? findReview(bubble.name) : null;
 if (bubble && bubbleReview && !bubbleReview.text.includes(bubble.phrase)) {
@@ -44,6 +46,7 @@ if (bubble && bubbleReview && !bubbleReview.text.includes(bubble.phrase)) {
       <h1>{title}</h1>
       {subtitle && <p class="t-sub">{subtitle}</p>}
       {leadHtml ? <p class="t-lead" set:html={lead} /> : <p class="t-lead">{lead}</p>}
+      <slot name="after-lead" />
 
       <div class="t-ctas">
         <a class="t-call" href={business.phoneHref}>
@@ -56,7 +59,7 @@ if (bubble && bubbleReview && !bubbleReview.text.includes(bubble.phrase)) {
         <a class="t-ghost" href={ghost?.href ?? quoteHref}>{ghost?.label ?? "Get a free quote"}</a>
       </div>
 
-      {showRating && <div class="t-rating"><RatingCard reviewers={raters} /></div>}
+      {showRating && <div class="t-rating"><RatingCard reviewers={raters} href={ratingHref} /></div>}
 
       {ticksTitle && <p class="t-ticks-title">{ticksTitle}</p>}
       {ticks.length > 0 && <ul class="t-ticks">
