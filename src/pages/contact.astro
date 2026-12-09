@@ -1,7 +1,13 @@
 ---
+// Trust-first styling; the copy is the original Contact copy, word for word.
 import Layout from "../layouts/Layout.astro";
 import ContactSection from "../components/ContactSection.astro";
-import Testimonials from "../components/Testimonials.astro";
+import TrustHero from "../components/trust/TrustHero.astro";
+import ReviewScroller from "../components/trust/ReviewScroller.astro";
+import StickyContact from "../components/trust/StickyContact.astro";
+import { reviews } from "../data/reviewsConfig";
+import { reviewHighlights, pageReviews } from "../data/trustContent";
+import "../styles/trust-page.css";
 
 const phone = "07707 564597";
 const phoneHref = "tel:+447707564597";
@@ -9,117 +15,88 @@ const phoneHref = "tel:+447707564597";
 // Phone icon for the closing call strip
 const phoneIcon =
   '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>';
+
+const pr = pageReviews.contact;
+const heroImage = "/images/silicone-render-house-kent.jpg";
+const pinned = [...pr.pinned, ...reviews.filter((r) => r.tags.includes("contact")).map((r) => r.name)].filter(
+  (n, i, a) => a.indexOf(n) === i,
+);
+const heroLead =
+  'Ready to protect and transform your home? Contact Kent Render Systems today for a free, no-obligation quote. We cover Kent and the surrounding areas and are happy to advise on the right render system for your property, whether that is <a href="/silicone-rendering-kent">silicone rendering</a> or <a href="/monocouche-rendering-kent">monocouche rendering</a>.';
 ---
 
 <Layout
   title="Contact Kent Render Systems | Free Rendering Quotes in Kent"
   description="Contact Kent Render Systems for a free, no-obligation rendering quote. Call 07707 564597 or email info@kentrendersystems.co.uk. Serving Kent and beyond."
   path="/contact"
+  preloadImage={heroImage}
 >
-  <!-- SECTION 1 — Hero / Intro -->
-  <section class="page-hero">
-    <div class="container page-hero-inner">
-      <p class="eyebrow">Contact Us</p>
-      <h1>Get In Touch</h1>
-      <p class="lead">
-        Ready to protect and transform your home? Contact Kent Render Systems
-        today for a free, no-obligation quote. We cover Kent and the surrounding
-        areas and are happy to advise on the right render system for your
-        property, whether that is <a href="/silicone-rendering-kent">silicone rendering</a> or <a href="/monocouche-rendering-kent">monocouche rendering</a>.
-      </p>
-      <div class="page-hero-cta">
-        <a class="btn btn--light" href="#contact-form">Send Us a Message</a>
-        <a class="btn btn--on-dark btn--ghost" href={phoneHref}>Call {phone}</a>
+  <div class="trust-page contact-page">
+    <TrustHero
+      title="Get In Touch"
+      lead={heroLead}
+      leadHtml
+      pill="Contact Us"
+      image={heroImage}
+      imageAlt="Semi-detached house finished in silicone render in Kent"
+      media={{ src: heroImage, alt: "Semi-detached house finished in silicone render in Kent", width: 472, height: 354 }}
+      ticks={[]}
+      bubble={pr.heroQuote}
+      raters={pr.raters}
+      ghost={{ label: "Send Us a Message", href: "#contact-form" }}
+    />
+
+    <!-- Contact form and details (original design) -->
+    <section class="section" id="contact">
+      <ContactSection quote={pr.contactQuote} />
+    </section>
+
+    <ReviewScroller
+      pinned={pinned}
+      highlights={{ ...reviewHighlights, ...pr.highlights }}
+      eyebrow="Testimonials"
+      heading="What our customers say"
+      intro="Clean, tidy and on time. Here is what Kent homeowners have said on Google about working with Jack."
+    />
+
+    <!-- Map (white) -->
+    <section class="sp-section sp-white">
+      <div class="container">
+        <div class="sp-head">
+          <p class="eyebrow">Find us</p>
+          <h2>Based in Kent</h2>
+        </div>
+        <div class="map-embed">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d377067.30211204704!2d0.506499357236282!3d51.18023840076859!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4ab573456f40e9bf%3A0x5be64ecf19ccfddb!2sKent%20Render%20Systems%20Ltd!5e0!3m2!1sen!2suk!4v1783910861327!5m2!1sen!2suk"
+            title="Kent Render Systems Ltd on Google Maps"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 2 + 3 — Contact form and details -->
-  <section class="section">
-    <ContactSection />
-  </section>
-
-  <!-- SECTION 4a — Reviews -->
-  <Testimonials
-    tag="contact"
-    count={6}
-    includeShort
-    intro="Clean, tidy and on time. Here is what Kent homeowners have said on Google about working with Jack."
-  />
-
-  <!-- SECTION 4b — Map -->
-  <section class="section section--sand">
-    <div class="container">
-      <div class="section-head center">
-        <p class="eyebrow">Find us</p>
-        <h2>Based in Kent</h2>
+    <!-- Call band (accent) -->
+    <section class="call-strip">
+      <div class="container call-inner">
+        <p>
+          Prefer to call? We are always happy to talk through your project. Call us
+          on {phone}
+        </p>
+        <a class="call-btn" href={phoneHref}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={phoneIcon} />
+          Call {phone}
+        </a>
       </div>
-      <div class="map-embed">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d377067.30211204704!2d0.506499357236282!3d51.18023840076859!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4ab573456f40e9bf%3A0x5be64ecf19ccfddb!2sKent%20Render%20Systems%20Ltd!5e0!3m2!1sen!2suk!4v1783910861327!5m2!1sen!2suk"
-          title="Kent Render Systems Ltd on Google Maps"
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-        ></iframe>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 5 — CTA strip -->
-  <section class="call-strip">
-    <div class="container call-inner">
-      <p>
-        Prefer to call? We are always happy to talk through your project. Call us
-        on {phone}
-      </p>
-      <a class="btn btn--light" href={phoneHref}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={phoneIcon} />
-        Call {phone}
-      </a>
-    </div>
-  </section>
+    <StickyContact formHref="#contact-form" formLabel="Send us a message" />
+  </div>
 </Layout>
 
 <style>
-  /* ---------- Hero / Intro ---------- */
-  .page-hero {
-    background:
-      radial-gradient(900px 420px at 15% 0%, rgba(30, 91, 184, 0.42), transparent 60%),
-      linear-gradient(150deg, #15203b, #1d2c50);
-    color: #e7ecf1;
-    padding-block: clamp(56px, 6vw, 104px);
-  }
-  .page-hero .eyebrow {
-    color: var(--gold);
-  }
-  .page-hero h1 {
-    color: #fff;
-    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.3rem);
-    margin-bottom: 0.45em;
-    max-width: 16ch;
-  }
-  .page-hero .lead {
-    color: #c7d0da;
-    margin-bottom: 30px;
-    max-width: 60ch;
-  }
-  .page-hero .lead a {
-    color: #fff;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .page-hero .lead a:hover {
-    color: var(--gold);
-  }
-  .page-hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-
-  /* ---------- Map ---------- */
   .map-embed {
     border-radius: var(--radius-lg);
     overflow: hidden;
@@ -134,30 +111,43 @@ const phoneIcon =
     min-height: 420px;
     border: 0;
   }
-
-  /* ---------- Call strip ---------- */
   .call-strip {
-    background: var(--charcoal);
-    color: #e7ecf1;
-    padding-block: clamp(36px, 4vw, 56px);
+    background: var(--role-accent);
+    color: #fff;
+    padding-block: clamp(44px, 5vw, 80px);
   }
   .call-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 20px 40px;
   }
   .call-inner p {
     margin: 0;
+    max-width: 40ch;
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.12rem;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem);
+    line-height: 1.3;
     color: #fff;
-    max-width: 58ch;
   }
-  .call-inner .btn svg {
-    width: 18px;
-    height: 18px;
+  .call-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--role-call);
+    color: var(--role-call-ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+  }
+  .call-btn svg {
+    width: 20px;
+    height: 20px;
   }
 </style>

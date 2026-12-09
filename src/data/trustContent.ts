@@ -88,13 +88,13 @@ export interface PageReviews {
   contactQuote?: Quote;
 }
 
-export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" | "about", PageReviews> = {
+export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" | "about" | "contact", PageReviews> = {
   home: {
     heroQuote: { name: "Colleen Kadwill", phrase: "I have had people knock my door to ask who done it for us" },
     raters: ["Iris", "Gordon Matthews"],
     pinned: pinnedReviews,
     highlights: {},
-    contactQuote: { name: "Iris", phrase: "Communication was spot on" },
+    contactQuote: { name: "Richard Wyles", phrase: "Would definitely recommend, clean, tidy and efficient." },
   },
   silicone: {
     heroQuote: { name: "Gavin Sweeting", phrase: "So pleased we decided to do this it looks amazing." },
@@ -143,5 +143,16 @@ export const pageReviews: Record<"home" | "silicone" | "monocouche" | "repair" |
       "Dave Boorman": "From start to finish Jack was brilliant",
       "Ralph Bromley": "Jack and his team have carried out multiple jobs for us.",
     },
+  },
+  contact: {
+    heroQuote: { name: "Iris", phrase: "He turned up on the days he said he would and at the time we agreed." },
+    raters: ["Richard Wyles", "Lee Pankurst"],
+    pinned: ["Iris", "Carl Suter", "Ralph Bromley", "Richard Wyles", "Lee Pankurst", "Ivan Boorman"],
+    highlights: {
+      Iris: "Jack was quick at coming round for a site visit",
+      "Carl Suter": "they were professional, punctual, and incredibly hardworking",
+      "Ivan Boorman": "They turned up on time everyday",
+    },
+    contactQuote: { name: "Iris", phrase: "Communication was spot on" },
   },
 };
