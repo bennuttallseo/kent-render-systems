@@ -9,6 +9,7 @@ import TrustStrip from "./trust/TrustStrip.astro";
 import FinalBand from "./trust/FinalBand.astro";
 import StickyContact from "./trust/StickyContact.astro";
 import "../styles/trust-page.css";
+import { nearbyTowns } from "../data/locationHub";
 
 export interface LocationService {
   title: string;
@@ -88,6 +89,8 @@ const accreditations = [
 const checkIcon = '<path d="M20 6 9 17l-5-5"/>';
 const phoneIcon =
   '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>';
+
+const nearby = nearbyTowns(town);
 
 const localSplitAt = Math.ceil(localParagraphs.length / 2);
 const localFirstParagraphs = localParagraphs.slice(0, localSplitAt);
@@ -178,6 +181,27 @@ const localSecondImageAlt = localImage2Alt ?? localImageAlt;
         We cover towns across Kent and the south east London border.
         View <a href="/areas-we-cover">all areas we cover</a>.
       </p>
+    </div>
+  </section>
+
+  <!-- Nearby towns (soft): links between neighbouring town pages -->
+  <section class="sp-section sp-soft loc-nearby">
+    <div class="container">
+      <div class="sp-head">
+        <p class="eyebrow">Nearby areas</p>
+        <h2>Rendering near {town}</h2>
+        <p class="sp-lead">Jack also renders homes in these nearby towns.</p>
+      </div>
+      <ul class="loc-nearby-list">
+        {nearby.map((t) => (
+          <li>
+            <a href={t.href}>
+              <strong>{t.label}</strong>
+              <span>Rendering in {t.label} &rarr;</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -307,6 +331,39 @@ const localSecondImageAlt = localImage2Alt ?? localImageAlt;
     margin: 28px auto 0;
     text-align: center;
     color: var(--ink-soft);
+  }
+  .loc-nearby-list {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    padding: 0;
+    list-style: none;
+  }
+  .loc-nearby-list a {
+    display: grid;
+    gap: 4px;
+    height: 100%;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--role-accent);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .loc-nearby-list a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .loc-nearby-list strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .loc-nearby-list span {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--krs-deep);
   }
   .loc-why {
     display: grid;
