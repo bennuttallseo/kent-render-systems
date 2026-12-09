@@ -10,6 +10,8 @@ interface Props {
   heading?: string;
   intro?: string;
   eyebrow?: string;
+  // Headings shown as a tile before the review at position `at`.
+  groupLabels?: { at: number; text: string }[];
 }
 
 const {
@@ -19,6 +21,7 @@ const {
   heading = "What customers say about Jack",
   intro,
   eyebrow = "Google reviews",
+  groupLabels = [],
 } = Astro.props;
 
 const ordered: Review[] = [
@@ -56,7 +59,14 @@ const LONG = 210;
       <ul class="rv-track">
         {ordered.map((r, i) => {
           const p = parts(r);
+          const label = groupLabels.find((g) => g.at === i);
           return (
+            <>
+            {label && (
+              <li class="rv-label">
+                <strong>{label.text}</strong>
+              </li>
+            )}
             <li class="rv-card">
               <div class="rv-top">
                 <span class="rv-stars" aria-hidden="true">★★★★★</span>
@@ -72,6 +82,7 @@ const LONG = 210;
               )}
               <p class="rv-name">{r.name}<span>Google review</span></p>
             </li>
+            </>
           );
         })}
       </ul>
@@ -196,6 +207,21 @@ const LONG = 210;
     .rv-track {
       grid-auto-columns: calc((100% - 54px) / 4);
     }
+  }
+  .rv-label {
+    scroll-snap-align: start;
+    display: flex;
+    align-items: flex-end;
+    padding: 22px;
+    min-height: 300px;
+    border-radius: var(--radius);
+    background: var(--role-dark);
+    color: #fff;
+  }
+  .rv-label strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
   }
   .rv-card {
     scroll-snap-align: start;

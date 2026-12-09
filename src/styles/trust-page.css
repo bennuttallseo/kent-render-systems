@@ -307,3 +307,8 @@
   color: var(--krs-deep);
   font-weight: 600;
 }
+
+.sp-narrow .sp-lead,
+.sp-split-text .sp-lead {
+  margin-bottom: 16px;
+}
