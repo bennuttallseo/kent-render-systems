@@ -286,7 +286,6 @@ const reviewsIntro =
       pill="Baumit · Weber · EcoRend Approved Installer"
       image={heroImage}
       imageAlt="Single-storey home finished in white silicone render in Kent"
-      media={{ src: heroImage, alt: "Single-storey home finished in white silicone render in Kent", width: 768, height: 576 }}
       stats={heroStats}
       ticks={heroPoints}
       ticksTitle="Our credentials"
@@ -628,7 +627,7 @@ const reviewsIntro =
     <FaqPanel heading="Frequently asked questions" faqs={faqs} side={false} />
 
     <!-- Contact (original design) -->
-    <section class="section section--sand" id="quote">
+    <section class="section section--sand" id="contact">
       <div class="container">
         <div class="section-head center">
           <p class="eyebrow">Get in touch</p>
@@ -708,6 +707,8 @@ const reviewsIntro =
     padding: 28px;
   }
   .hp-svc-body .sp-icon {
+    position: relative;
+    z-index: 1;
     margin: -56px 0 0;
     border: 4px solid var(--white);
     width: 60px;

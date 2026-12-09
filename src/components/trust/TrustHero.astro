@@ -70,6 +70,16 @@ if (bubble && bubbleReview && !bubbleReview.text.includes(bubble.phrase)) {
           </li>
         ))}
       </ul>}
+      {!media && stats.length > 0 && (
+        <div class="t-stats t-stats--inline">
+          {stats.map((st) => (
+            <div class="t-stat">
+              <strong>{st.value}<span>{st.unit}</span></strong>
+              <small>{st.label}</small>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
 
     {media ? (
@@ -415,6 +425,10 @@ if (bubble && bubbleReview && !bubbleReview.text.includes(bubble.phrase)) {
     font-size: 0.72rem;
     line-height: 1.3;
     color: var(--ink-soft);
+  }
+  .t-stats--inline {
+    position: static;
+    margin-top: 22px;
   }
   .t-hero-media .t-bubble {
     position: relative;
