@@ -1,93 +1,41 @@
 ---
-// Trust-first homepage. Built from src/components/trust/* so other pages can
-// reuse the same hero, reviews, owner, timeline, FAQ and sticky contact.
-// Unconfirmed claims live in src/data/homeFlags.ts (all off by default).
 import Layout from "../layouts/Layout.astro";
+// Trust-first homepage. The copy is the original homepage copy, word for word;
+// only the layout and styling changed. Shared pieces live in components/trust.
+import ContactSection from "../components/ContactSection.astro";
 import TrustHero from "../components/trust/TrustHero.astro";
+import TrustStrip from "../components/trust/TrustStrip.astro";
 import ReviewScroller from "../components/trust/ReviewScroller.astro";
-import MeetOwner from "../components/trust/MeetOwner.astro";
 import Timeline from "../components/trust/Timeline.astro";
 import FaqPanel from "../components/trust/FaqPanel.astro";
+import FinalBand from "../components/trust/FinalBand.astro";
 import StickyContact from "../components/trust/StickyContact.astro";
-import { business } from "../data/business";
-import { flags, pending } from "../data/homeFlags";
-import { REVIEW_COUNT } from "../data/reviewsConfig";
-import { locationHubGroups } from "../data/locationHub";
-import { projects, projectsHubPath } from "../data/projects";
+import { locationHrefByLabel } from "../data/locationHub";
+import { pinnedReviews, reviewHighlights } from "../data/trustContent";
+import "../styles/trust-page.css";
 
-const heroImage = "/images/home/hero-silicone-render-bungalow-kent.jpg";
+const areaHrefByLabel = locationHrefByLabel;
 
-// Availability pill: confirmed fallback unless Jack confirms a month or reply time.
-let pill = "Free, no-obligation quotes across Kent";
-if (flags.surveyMonthPill && pending.surveyMonth) {
-  pill = `Jack is booking free surveys for ${pending.surveyMonth}`;
-} else if (flags.replyTimePill && pending.replyHours) {
-  pill = `Free quotes, reply within ${pending.replyHours} hours`;
-}
+const phoneHref = "tel:+447707564597";
+const phone = "07707 564597";
 
-// TODO(Jack): confirm these four are his strongest promises.
-const heroTicks = [
+const heroStats = [
+  { value: "20", unit: "yrs", label: "In the rendering trade" },
+  { value: "4", unit: "", label: "Manufacturer accreditations" },
+];
+
+const heroPoints = [
+  "Manufacturer-trained, approved installer",
+  "Fully insured for peace of mind",
   "Manufacturer-backed guarantees",
-  "Baumit and Weber approved",
-  "Fully insured",
   "Free, no-obligation quotes",
 ];
 
-// TODO(Jack): logo artwork + permission. Text badges until then.
-const trustItems = [
-  { name: "Baumit", note: "Approved Installer", logo: "" },
-  { name: "Weber", note: "Registered Applicator", logo: "" },
-  { name: "EcoRend", note: "Registered Contractor", logo: "" },
-  { name: "EWI", note: "Accredited Installer", logo: "" },
-  { name: "Fully insured", note: "Every job covered", logo: "" },
-];
-
-// Pinned first: finish, tidiness, a town or a named system.
-const pinnedReviews = [
-  "Iris",
-  "Colleen Kadwill",
-  "Gordon Matthews",
-  "Craig Deakin",
-  "Liam Guida",
-  "Gavin Sweeting",
-  "Ebony Owen",
-  "Alex Wear, Wear Builders Kent Ltd",
-];
-const reviewHighlights: Record<string, string> = {
-  Iris: "He left a tidy site at the end of each day.",
-  "Colleen Kadwill": "The finish is flawless.",
-  "Gordon Matthews": "The quality of the finish is outstanding",
-  "Craig Deakin": "quality clean job",
-  "Liam Guida": "they kept everything clean and tidy throughout the project",
-  "Gavin Sweeting": "The finish is excellent",
-  "Ebony Owen": "The quality of the workmanship is outstanding.",
-  "Alex Wear, Wear Builders Kent Ltd": "delivered on time with high quality workmanship and left site clean and tidy",
-  "Paula Guida": "very clean workers",
-  "Ivan Boorman": "very professional and very clean",
-  "Carl Suter": "professional, punctual, and incredibly hardworking",
-  "Ralph Bromley": "Always delivering a high standard, professional and tidy.",
-  "Dave Boorman": "talked me through what was the best systems to use",
-  "Katy Whitehead": "Jack was very knowledgable with the options and products available to us",
-};
-
-const ownerTiles = [
-  {
-    icon: "phone" as const,
-    title: "You talk to the renderer",
-    body: "No call centre or sales team. Jack is a time-served renderer and picks up himself.",
-  },
-  {
-    icon: "chat" as const,
-    title: "Straight advice",
-    body: "He tells you which render system suits your walls and why, before you spend a penny.",
-  },
-  flags.ownTeamTile && pending.ownTeamTile.body
-    ? { icon: "team" as const, title: pending.ownTeamTile.title, body: pending.ownTeamTile.body }
-    : {
-        icon: "trowel" as const,
-        title: "Nearly 20 years in the trade",
-        body: "Rendering and plastering across Kent for almost two decades.",
-      },
+const accreditations = [
+  { name: "Baumit", note: "Approved Installer" },
+  { name: "Weber", note: "Registered Applicator" },
+  { name: "EcoRend", note: "Registered Contractor" },
+  { name: "EWI", note: "Accredited Installer" },
 ];
 
 const services = [
@@ -95,1169 +43,959 @@ const services = [
     name: "Silicone render",
     tag: "Most popular",
     href: "/silicone-rendering-kent",
-    bestFor: "Most homes, older and modern",
-    points: ["Self-cleaning finish", "Flexible, resists cracking", "Holds its colour"],
-    cta: "About silicone render",
-    img: "/images/silicone-render-house-kent.jpg",
-    alt: "Semi-detached house finished in silicone render in Kent",
-    w: 472,
-    h: 354,
-  },
-  {
-    name: "Monocouche render",
-    tag: "One coat",
-    href: "/monocouche-rendering-kent",
-    bestFor: "A hard-wearing finish you never repaint",
-    points: ["Colour runs all the way through", "Applied in one coat", "No painting needed"],
-    cta: "About monocouche render",
-    img: "/images/monocouche-render-detached-house-kent.jpg",
-    alt: "Monocouche render on a white detached house with a tiled roof in Kent",
-    w: 472,
-    h: 363,
-  },
-  {
-    name: "Render repair",
-    tag: "Cracks and patches",
-    href: "/render-repair-kent",
-    bestFor: "Cracked, blown or patchy walls",
-    points: ["Cracks and blown render fixed", "Pebbledash repaired", "Blended back in"],
-    cta: "About render repair",
-    img: "/images/projects/pebble-dash-patch-repair-basecoat-mesh.jpg",
-    alt: "Pebble dash patch repair with basecoat and mesh in Kent",
-    w: 1200,
-    h: 1600,
-  },
-  {
-    name: "Lime render",
-    tag: "Period homes",
-    href: "#compare",
-    bestFor: "Period, heritage and listed homes",
-    points: ["Breathable, lets moisture out", "Flexes with the building", "Sympathetic finish"],
-    cta: "Compare render types",
-    img: "/images/rendering-terraced-house-kent.jpg",
-    alt: "Older terraced period property in Kent",
-    w: 472,
-    h: 1024,
-  },
-  {
-    name: "External wall insulation",
-    tag: "Warmer walls",
-    href: "#quote",
-    bestFor: "Solid-wall homes that feel cold",
-    points: ["Insulation fitted beneath the render", "Warmer walls", "New render finish on top"],
-    cta: "Ask Jack about EWI",
-    img: "/images/external-wall-insulation-render-kent.jpg",
-    alt: "External wall insulation render on a single-storey extension with bifold doors in Kent",
-    w: 768,
-    h: 1024,
-  },
-];
-
-// Project gallery. Finished photos only: none are labelled before and after.
-// TODO(Jack): towns and colours where blank; before photos for a slider.
-const projectBySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
-const gallery = [
-  {
-    img: projectBySlug["baumit-thin-coat-render-tonbridge"].image,
-    alt: projectBySlug["baumit-thin-coat-render-tonbridge"].imageAlt,
-    title: "Three-storey period home",
-    town: "Tonbridge",
-    system: "Baumit thin coat render",
-    colour: "",
-    href: projectBySlug["baumit-thin-coat-render-tonbridge"].href,
-  },
-  {
-    img: "/images/projects/quartz-render-plinth-side-elevation-kent.jpg",
-    alt: "Side elevation with a dark grey Ecorend quartz render plinth below light render in Kent",
-    title: "Quartz render plinth",
-    town: "Kent",
-    system: "Ecorend QR1 quartz render",
-    colour: "Dark grey plinth",
-    href: projectBySlug["ecorend-quartz-render-plinth"].href,
-  },
-  {
-    img: projectBySlug["baumit-silicone-render-garden-building"].image,
-    alt: projectBySlug["baumit-silicone-render-garden-building"].imageAlt,
-    title: "Garden outbuilding",
-    town: "Kent",
-    system: "Baumit silicone render",
-    colour: "Light",
-    href: projectBySlug["baumit-silicone-render-garden-building"].href,
-  },
-  {
+    body: "Silicone render is our most popular finish. A flexible, breathable, self-cleaning thin-coat render that resists cracking and holds its colours for years. It is water-repellent yet lets your walls breathe, protecting the wall beneath while keeping your home looking fresh. It is an ideal rendering choice for older and modern houses.",
+    icon: "drop",
     img: "/images/silicone-render-bungalow-kent.png",
-    alt: "Silicone render on a smooth white bungalow with bifold doors in Kent",
-    title: "Single-storey home",
-    town: "Kent",
-    system: "Silicone render",
-    colour: "White",
-    href: "",
+    imgAlt: "Silicone render on a smooth white bungalow with bifold doors in Kent",
   },
   {
-    img: "/images/new-build-house-rendering-kent.jpg",
-    alt: "Silicone rendered detached new-build house with brick plinth in Kent",
-    title: "New-build detached house",
-    town: "Kent",
-    system: "Silicone render",
-    colour: "White with brick plinth",
-    href: "",
-  },
-  {
-    img: "/images/premium-render-extension-kent.jpg",
-    alt: "Render extension with stone detailing and round windows in Kent",
-    title: "Extension with stone detailing",
-    town: "Kent",
-    system: "Render with stone detailing",
-    colour: "",
-    href: "",
+    name: "Monocouche rendering",
+    tag: "One-coat",
+    href: "/monocouche-rendering-kent",
+    body: "Monocouche rendering is a through-coloured, one-coat finish that is hard-wearing and easy to live with. Because the colour runs all the way through, there is no painting needed, just a clean, modern finish. Monocouche rendering is applied for an even, consistent coat and a long-lasting finish.",
+    icon: "layers",
+    img: "/images/monocouche-render-detached-house-kent.jpg",
+    imgAlt: "Monocouche render on a white detached house with a tiled roof in Kent",
   },
 ];
 
-const comparison = [
+const benefits = [
   {
-    key: "silicone",
+    title: "Protects and preserves your walls",
+    body: "External rendering shields your brickwork from driving rain, frost and moisture, helping to prevent damp and preserve the structure of the building for years. A well-applied, well maintained render is one of the best ways to protect and preserve a property.",
+    icon: "shield",
+  },
+  {
+    title: "Improves energy efficiency",
+    body: "Combined with wall insulation, rendering helps keep heat inside your house, cutting bills and keeping rooms more comfortable through the year.",
+    icon: "leaf",
+  },
+  {
+    title: "Low maintenance and durable",
+    body: "Modern rendering is self-cleaning, breathable and durable, so your walls stay fresh and well maintained with very little upkeep. That durability means fewer repairs over the life of the render.",
+    icon: "drop",
+  },
+  {
+    title: "Transforms your home's exterior",
+    body: "A fresh render in the colours and textures of your choice will transform your home's exterior, enhance it and lift kerb appeal, making a real change to how your home looks and feels.",
+    icon: "sparkle",
+  },
+  {
+    title: "Built to last",
+    body: "We use durable, manufacturer-approved materials and apply them correctly, so your rendering performs and protects your walls well into the future.",
+    icon: "clock",
+  },
+];
+
+const whyUs = [
+  {
+    title: "Nearly 20 years' experience",
+    body: "Kent Render Systems is owner-led by Jack, a time-served renderer with almost two decades in the rendering and plastering trade across Kent. Jack takes the lead on every job, and our plastering expertise means each finish is delivered to a level a general builder cannot match. You deal with a real rendering and plastering specialist from start to finish.",
+  },
+  {
+    title: "Manufacturer-approved installer",
+    body: "We are approved applicators for Baumit, Weber and EcoRend, and an accredited EWI installer. That gives us the best rendering materials on the market and manufacturer-backed guarantees on every job we carry out.",
+  },
+  {
+    title: "Quality workmanship, every time",
+    body: "A skilled, reliable team, sharp detailing and a tidy site throughout. We machine spray our renders, the industry-leading method of application, for a more consistent, higher-quality finish. We treat your home and your walls with respect, take pride in the standard of our work and leave your house clean.",
+  },
+  {
+    title: "Fully insured and local",
+    body: "We are based in Kent and know the local housing and weather, and our services reach right across the county. We are fully insured, and clients across the county trust our rendering team on every project, with friendly support from quote to completion. Every job is fully covered by our insurance and manufacturer guarantees, and our plastering and rendering services run from first survey to final finish.",
+  },
+];
+
+const renderTypes = [
+  {
     name: "Silicone render",
     href: "/silicone-rendering-kent",
-    rows: [
-      ["What it is", "A flexible, breathable, water-repellent thin-coat render."],
-      ["Best for", "Most homes, older and modern. Our most popular finish."],
-      ["Finish", "Self-cleaning, resists cracking and holds its colour for years."],
-    ],
+    body: "Flexible, breathable and water-repellent, with excellent durability and a self-cleaning finish. The best all-round modern rendering choice for most homes.",
+    us: true,
   },
   {
-    key: "monocouche",
     name: "Monocouche render",
     href: "/monocouche-rendering-kent",
-    rows: [
-      ["What it is", "A through-coloured render applied in one coat."],
-      ["Best for", "A hard-wearing finish where you never want to repaint."],
-      ["Finish", "Clean and modern. The colour runs all the way through."],
-    ],
+    body: "A through-coloured, one-coat finish that is quick to apply, ideal where a long-wearing, no-repaint result is the priority.",
+    us: true,
   },
   {
-    key: "lime",
-    name: "Lime render",
-    href: "",
-    rows: [
-      ["What it is", "A traditional breathable render, now pre-bagged for a consistent mix."],
-      ["Best for", "Period, heritage and listed buildings and solid-wall homes."],
-      ["Finish", "Sympathetic and breathable. It flexes with the building and lets moisture out."],
-    ],
+    name: "Acrylic render",
+    body: "A flexible thin-coat acrylic finish that resists cracking well, often used on walls prone to movement. Acrylic render is hard-wearing and comes in a wide range of colours.",
+    us: true,
+  },
+  {
+    name: "Sand & cement render",
+    body: "We fit a modern, pre-bagged sand and cement render that is high polymer-based, which means it does not crack like traditional sand and cement. It is hard-wearing and versatile, and can be left bare or painted, giving older and newer walls a strong, durable finish without the brittleness of old-style cement render.",
+    us: true,
+  },
+  {
+    name: "Insulated render",
+    body: "Insulated render is applied over a layer of insulation, combining a fresh finish with a genuine gain in warmth, protecting and insulating your walls in one job.",
+    us: true,
+  },
+  {
+    name: "Exterior wall coatings",
+    body: "Protective exterior wall coatings can renew and weatherproof external walls where a full re-render is not required.",
+    us: false,
   },
 ];
 
-const steps = [
-  { title: "Enquiry", body: "Call Jack or send the quote form with your postcode and what you need." },
-  { title: "Free survey", body: "Jack visits, checks your walls and their condition, and talks you through the options." },
-  { title: "Written quote", body: "A clear, itemised, no-obligation quote, so you know exactly what the job costs." },
-  { title: "Prep and render", body: "Scaffold, preparation and repairs, then base coat, mesh and a machine-sprayed top coat." },
-  { title: "Guarantee handed over", body: "A final walk-round and tidy, and your manufacturer-backed guarantee is yours." },
+const process = [
+  {
+    step: "01",
+    title: "Free survey and quote",
+    body: "We visit, assess your walls and their condition, talk through your options and provide a clear, no-obligation quote.",
+  },
+  {
+    step: "02",
+    title: "Preparation",
+    body: "Scaffolding goes up, the surface is prepared, and any repairs to the walls are carried out so the render has a sound base. Good preparation and repairs are what make a render last.",
+  },
+  {
+    step: "03",
+    title: "Machine-sprayed application",
+    body: "We apply the render correctly, base coat, mesh and top coat, with both the base coats and the top coat machine sprayed. Spray application is the industry-leading method, delivering a more consistent, even and higher-quality finish across your walls than hand application alone.",
+  },
+  {
+    step: "04",
+    title: "Finishing and clean-up",
+    body: "Final detailing and finishing, a thorough tidy, and a walk-round so you are delighted before we leave.",
+  },
 ];
 
-// Area groups (labels per the redesign notes), towns from the location hub.
-const areaLabels: Record<string, string> = {
-  "east-kent": "East Kent",
-  "mid-west": "West Kent and Medway",
-  border: "London borders",
-};
-const areaGroups = locationHubGroups.map((g) => ({ ...g, title: areaLabels[g.id] ?? g.title }));
+const areas = [
+  "Maidstone", "Medway", "Canterbury", "Ashford", "Sittingbourne",
+  "Faversham", "Folkestone", "Dover", "Deal", "Sandwich",
+  "Margate", "Ramsgate", "Broadstairs", "Whitstable", "Herne Bay",
+  "Tonbridge", "Tunbridge Wells", "Bromley", "Sidcup",
+  "Chislehurst", "Orpington", "Bexley", "Bexleyheath", "Erith",
+  "Eltham", "Swanley",
+];
 
 const faqs = [
   {
     q: "How much does rendering cost?",
-    a:
-      "It depends on the size of the property, the condition of the walls, access and scaffolding, and the render you choose. The best way to get an accurate price is a free survey, after which you get a clear, itemised quote." +
-      (flags.priceGuide && pending.priceGuide ? ` ${pending.priceGuide}` : ""),
+    a: "Rendering cost depends on the size of your property, the condition of the walls, access and the render you choose. Scaffolding and surface repairs also affect the money involved. The best way to get an accurate cost is a free survey, after which we provide a clear, itemised quote, so you know exactly what your rendering will cost.",
   },
   {
-    q: "Silicone or monocouche, which is better?",
-    a: 'Both are excellent. <a href="/silicone-rendering-kent">Silicone render</a> is more flexible and self-cleaning, while <a href="/monocouche-rendering-kent">monocouche render</a> is a hard-wearing, through-coloured, one-coat finish. Jack will recommend the right one for your walls and budget.',
-    rich: true,
-  },
-  {
-    q: "How long does rendering last?",
+    q: "How long does render last?",
     a: 'Applied correctly, modern <a href="/silicone-rendering-kent">silicone rendering</a> can look good and protect your walls for 20 to 30 years or more, with very little maintenance.',
     rich: true,
   },
   {
-    q: "Can you render over existing render or pebbledash?",
-    a: 'In many cases, yes, provided the existing surface is sound. Where it is not, we carry out <a href="/render-repair-kent">render repairs</a> or remove it first. Jack will advise on the best approach during your survey.',
+    q: "Can you render over pebbledash and carry out repairs?",
+    a: 'In many cases, yes, provided the existing surface is sound. Where it is not, we carry out <a href="/render-repair-kent">render repairs</a> or remove it first. We will advise on the best approach, and any repairs needed, during your survey.',
     rich: true,
   },
   {
-    q: "What guarantee do I get?",
-    a: "As an approved installer, our rendering is covered by manufacturer-backed guarantees for your peace of mind.",
+    q: "Silicone or monocouche, which is better?",
+    a: 'Both are excellent. <a href="/silicone-rendering-kent">Silicone render</a> is more flexible and self-cleaning, while <a href="/monocouche-rendering-kent">monocouche rendering</a> is a hard-wearing, through-coloured, one-coat finish. We recommend the right render for your walls and budget.',
+    rich: true,
   },
   {
     q: "Do you do lime render for period or listed homes?",
-    a: "Yes. Alongside modern silicone and monocouche systems, we apply lime render for period, heritage and listed homes, where a breathable finish is the right choice.",
+    a: 'Yes. Alongside modern <a href="/silicone-rendering-kent">silicone</a> and <a href="/monocouche-rendering-kent">monocouche</a> systems, we offer lime render for period, heritage and listed homes. Modern lime render comes pre-bagged for a consistent, breathable finish, so we can supply and apply the right lime system to suit your walls.',
+    rich: true,
   },
-  ...(flags.planningFaq && pending.planning ? [{ q: "Do I need planning permission?", a: pending.planning }] : []),
-  ...(flags.jobDurationFaq && pending.jobDuration ? [{ q: "How long does a typical house take?", a: pending.jobDuration }] : []),
+  {
+    q: "Will rendering help with damp?",
+    a: "A sound, breathable render keeps moisture out of your walls and can help prevent damp, but it must be applied correctly over a properly prepared wall, which is exactly what we do.",
+  },
+  {
+    q: "What guarantees do you offer?",
+    a: "As an approved installer, our rendering is covered by manufacturer-backed guarantees for your peace of mind.",
+  },
 ];
+
+// Project gallery: each image targets a keyword (alt text + caption)
+const gallery = [
+  {
+    src: "/images/rendering-kent.jpg",
+    alt: "White silicone rendering on a detached house in Kent",
+    caption: "Rendering, Kent",
+  },
+  {
+    src: "/images/external-rendering-kent.jpg",
+    alt: "External rendering with stone detailing on a modern extension in Kent",
+    caption: "External rendering, Kent",
+  },
+  {
+    src: "/images/render-job-kent.jpg",
+    alt: "Completed silicone render job on a semi-detached house in Kent",
+    caption: "Render job, Kent",
+  },
+  {
+    src: "/images/new-build-house-rendering-kent.jpg",
+    alt: "Silicone rendered detached new-build house with brick plinth in Kent",
+    caption: "New-build rendering, Kent",
+  },
+  {
+    src: "/images/premium-render-extension-kent.jpg",
+    alt: "Premium render extension with stone detailing and round windows in Kent",
+    caption: "Render &amp; stone detailing, Kent",
+  },
+  {
+    src: "/images/rendered-garden-room-kent.jpg",
+    alt: "White rendered garden room with bifold doors in Kent",
+    caption: "Garden room rendering, Kent",
+  },
+  {
+    src: "/images/rendered-detached-house-brick-kent.jpg",
+    alt: "Large detached house with cream external render and red brick in Kent",
+    caption: "Full house render, Kent",
+  },
+  {
+    src: "/images/rendered-garden-feature-kent.jpg",
+    alt: "Rendered garden BBQ and fireplace feature with rendered fence panels in Kent",
+    caption: "Rendered garden feature, Kent",
+  },
+];
+
+// Inline icon set
+const icons: Record<string, string> = {
+  drop: '<path d="M12 2.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
+  layers: '<path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>',
+  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+
+const heroImage = "/images/home/hero-silicone-render-bungalow-kent.jpg";
+const heroLead =
+  '<a href="/silicone-rendering-kent">Silicone rendering</a> and <a href="/monocouche-rendering-kent">monocouche rendering</a> systems, applied by a time-served specialist with nearly 20 years\' experience. We protect, insulate and transform homes across Kent, backed by manufacturer-approved guarantees.';
+const reviewsIntro =
+  "We are proud of the work we do and the reputation we have built with our clients and homeowners across Kent. Here is what some of them have said on Google.";
+
 ---
 
 <Layout preloadImage={heroImage}>
-  <div class="home-trust">
+  <div class="trust-page home-page">
     <TrustHero
-      title="External rendering in Kent"
-      subtitle="Silicone, monocouche, lime render and EWI"
-      lead="Time-served renderer Jack and Kent Render Systems render, repair and insulate homes across Kent and the London borders, from Thanet to Bromley."
-      pill={pill}
+      title="Expert External Rendering in Kent"
+      lead={heroLead}
+      leadHtml
+      pill="Baumit · Weber · EcoRend Approved Installer"
       image={heroImage}
       imageAlt="Single-storey home finished in white silicone render in Kent"
-      ticks={heroTicks}
+      media={{ src: heroImage, alt: "Single-storey home finished in white silicone render in Kent", width: 768, height: 576 }}
+      stats={heroStats}
+      ticks={heroPoints}
+      ticksTitle="Our credentials"
       bubble={{ name: "Iris", phrase: "He left a tidy site at the end of each day." }}
+      ghost={{ label: "View Our Work", href: "/projects" }}
     />
 
-    <!-- Trust strip (white) -->
-    <section class="strip" aria-label="Accreditations">
-      <div class="container">
-        <ul class="strip-row">
-          {trustItems.map((t) => (
-            <li class="strip-item">
-              {flags.manufacturerLogos && t.logo ? (
-                <img src={t.logo} alt={`${t.name} ${t.note}`} height="40" loading="lazy" />
-              ) : (
-                <>
-                  <strong>{t.name}</strong>
-                  <span>{t.note}</span>
-                </>
-              )}
-            </li>
-          ))}
-          <li class="strip-item strip-item--google">
-            <strong><span class="strip-stars" aria-hidden="true">★★★★★</span> 5.0</strong>
-            <span>{REVIEW_COUNT} Google reviews</span>
-          </li>
-        </ul>
-      </div>
-    </section>
+    <TrustStrip label="Accredited and approved by the UK's leading render manufacturers." />
 
-    <ReviewScroller pinned={pinnedReviews} highlights={reviewHighlights} />
+    <ReviewScroller
+      pinned={pinnedReviews}
+      highlights={reviewHighlights}
+      eyebrow="Testimonials"
+      heading="What our customers say"
+      intro={reviewsIntro}
+    />
 
     <!-- Services (white) -->
-    <section class="section services" id="services">
+    <section class="sp-section sp-white" id="services">
       <div class="container">
-        <div class="sec-head sec-head--center">
-          <p class="eyebrow">Our services</p>
-          <h2>What Jack can do for your home</h2>
-          <p class="sec-head-note">Five ways to render, repair or insulate your walls. Not sure which you need? Jack will tell you at your free survey.</p>
+        <div class="sp-head">
+          <p class="eyebrow">Our rendering services</p>
+          <h2>Modern render systems, expertly applied</h2>
+          <p class="sp-lead">
+            We specialise in two of the most popular modern rendering finishes,
+            chosen to suit your home and the finish you want. These core services
+            suit most homes, and we tailor our services to the home in front of us.
+            All of our rendering services in Kent are carried out with the right
+            materials and proper preparation. From small repairs to full-house
+            projects, our services are tailored to your home and your walls.
+          </p>
         </div>
-        <ul class="svc-grid">
+        <ul class="hp-svc">
           {services.map((s) => (
-            <li class="svc-card">
+            <li class="hp-svc-card">
               <a href={s.href}>
-                <span class="svc-media">
-                  <img src={s.img} alt={s.alt} width={s.w} height={s.h} loading="lazy" />
-                  <span class="svc-tag">{s.tag}</span>
+                <span class="hp-svc-media">
+                  <img src={s.img} alt={s.imgAlt} loading="lazy" width="900" height="600" />
+                  <span class="hp-tag">{s.tag}</span>
                 </span>
-                <span class="svc-body">
-                  <strong class="svc-name">{s.name}</strong>
-                  <span class="svc-best"><b>Best for:</b> {s.bestFor}</span>
-                  <span class="svc-points">
-                    {s.points.map((pt) => (
-                      <span class="svc-point">{pt}</span>
-                    ))}
+                <span class="hp-svc-body">
+                  <span class="sp-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[s.icon]} />
                   </span>
-                  <span class="svc-more">{s.cta} <span aria-hidden="true">&rarr;</span></span>
+                  <strong>{s.name}</strong>
+                  <span class="hp-svc-text">{s.body}</span>
+                  <span class="hp-btn">{s.name} &rarr;</span>
                 </span>
               </a>
             </li>
           ))}
         </ul>
-        <div class="svc-foot">
-          <p>Also fitted: acrylic render, modern sand and cement render and insulated render.</p>
-          <a class="svc-foot-btn" href="#quote">Get a free quote</a>
+      </div>
+    </section>
+
+    <!-- Introduction (soft) -->
+    <section class="sp-section sp-soft">
+      <div class="container sp-split">
+        <div class="sp-split-text">
+          <p class="eyebrow">Kent Render Systems</p>
+          <h2>Kent's external rendering specialists</h2>
+          <p class="sp-lead">
+            Kent Render Systems is a specialist external rendering company
+            providing professional rendering to homeowners, builders and clients
+            across Kent. With nearly two decades in the rendering and plastering
+            trade, we deliver durable external wall rendering that protects your
+            home and transforms its appearance.
+          </p>
+          <p>
+            Rendering is a skilled branch of plastering, and every rendering job we
+            carry out is finished by hand to a high standard rather than rushed by
+            a general builder. Our plastering background is what lets us deliver a
+            flawless finish, because external rendering is plastering at its most
+            demanding. From <a href="/silicone-rendering-kent">silicone render</a> to <a href="/monocouche-rendering-kent">monocouche rendering</a>, we
+            apply the right rendering services to suit your walls, your home and
+            your budget. Whether you want to refresh tired walls, render a new
+            build house, or protect an older property from damp and the Kent
+            weather, our external wall rendering is built to preserve and beautify
+            your home for the future.
+          </p>
+          <p>
+            As experienced rendering and plastering contractors, we handle every
+            rendering project across Kent with the same care, detail and pride in
+            the finish, from a single wall to a full house rendering
+            transformation.
+          </p>
+        </div>
+        <div class="sp-split-media">
+          <div class="sp-photo sp-photo--tall">
+            <img src="/images/silicone-render-detached-house-kent.jpg" alt="Silicone render on a newly built detached house in Kent" loading="lazy" width="800" height="1000" />
+          </div>
         </div>
       </div>
     </section>
 
-    <MeetOwner
-      image="/images/kent-render-systems-van.jpg"
-      imageAlt="Jack, owner of Kent Render Systems, standing in front of the company van"
-      heading="Meet Jack"
-      intro="When you call, Jack answers. The person who surveys your walls is the renderer who plans the job."
-      tiles={ownerTiles}
-      quote={{ name: "Dave Boorman", phrase: "talked me through what was the best systems to use on the properties" }}
-      location="Based in Whitstable, Kent"
+    <!-- Gallery (dark) -->
+    <section class="sp-section sp-dark" id="gallery">
+      <div class="container">
+        <div class="sp-head">
+          <p class="eyebrow">Gallery</p>
+          <h2>See the difference</h2>
+          <p class="sp-lead">
+            Real Kent homes, transformed. Browse our before-and-after gallery to
+            see the difference quality rendering makes and the finish we deliver on
+            every job.
+          </p>
+        </div>
+        <ul class="hp-gal">
+          {gallery.map((g) => (
+            <li>
+              <figure class="hp-gal-tile">
+                <img src={g.src} alt={g.alt} loading="lazy" width="800" height="600" />
+                <figcaption set:html={g.caption} />
+              </figure>
+            </li>
+          ))}
+          <li>
+            <div class="hp-gal-tile hp-gal-ph">
+              <span class="hp-ph-mark">+</span>
+              <strong>More projects coming soon</strong>
+              <small>New before &amp; after photos added regularly</small>
+            </div>
+          </li>
+        </ul>
+        <div class="hp-center">
+          <a class="hp-btn hp-btn--light" href="#quote">Get your project quoted</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benefits (white) -->
+    <section class="sp-section sp-white">
+      <div class="container">
+        <div class="sp-head">
+          <p class="eyebrow">Why render your home</p>
+          <h2>What rendering does for your home</h2>
+          <p class="sp-lead">
+            Quality rendering does far more than improve appearance. Good rendering
+            protects, preserves and adds real value to your property.
+          </p>
+        </div>
+        <ul class="hp-five">
+          {benefits.map((b) => (
+            <li class="sp-card">
+              <span class="sp-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[b.icon]} />
+              </span>
+              <h3>{b.title}</h3>
+              <p>{b.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Why choose us (soft) -->
+    <section class="sp-section sp-soft" id="why-us">
+      <div class="container sp-why">
+        <div class="sp-why-intro">
+          <p class="eyebrow">Why choose Kent Render Systems</p>
+          <h2>Rendering you can rely on</h2>
+          <p class="sp-lead">Rendering you can rely on, delivered by a genuine specialist.</p>
+          <a class="sp-btn" href="#quote">Get Your Free Quote</a>
+        </div>
+        <ol class="sp-why-cards">
+          {whyUs.map((w, i) => (
+            <li class="sp-card sp-why-card">
+              <span class="sp-num">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{w.title}</h3>
+                <p>{w.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Render types (white) -->
+    <section class="sp-section sp-white" id="render-types">
+      <div class="container">
+        <div class="sp-head">
+          <p class="eyebrow">Render systems explained</p>
+          <h2>Which render is right for your home?</h2>
+          <p class="sp-lead">
+            We specialise in modern <a href="/silicone-rendering-kent">silicone rendering</a> and <a href="/monocouche-rendering-kent">monocouche rendering</a>, but
+            it helps to understand the main render types before you decide.
+          </p>
+        </div>
+        <ul class="hp-types">
+          {renderTypes.map((t) => (
+            <li class:list={["sp-card hp-type", { "hp-type--us": t.us }]}>
+              <div class="hp-type-head">
+                <h3>{t.href ? <a href={t.href}>{t.name}</a> : t.name}</h3>
+                {t.us && <span class="hp-fit">We fit this</span>}
+              </div>
+              <p>{t.body}</p>
+              {t.href && <a class="hp-link" href={t.href}>Learn about {t.name.toLowerCase()} &rarr;</a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Lime (soft) -->
+    <section class="sp-section sp-soft" id="lime">
+      <div class="container sp-split sp-split--flip">
+        <div class="sp-split-media">
+          <div class="sp-photo sp-photo--tall">
+            <img src="/images/rendering-terraced-house-kent.jpg" alt="Lime render on an older terraced period property in Kent" loading="lazy" width="800" height="1000" />
+          </div>
+        </div>
+        <div class="sp-split-text">
+          <p class="eyebrow">Period &amp; heritage homes</p>
+          <h2>Lime rendering for period and heritage homes</h2>
+          <p class="sp-lead">
+            Not every property suits a modern render, so we also offer lime
+            rendering for older, period and heritage buildings. These walls were
+            built to breathe, and lime render is often the most appropriate finish
+            &mdash; flexing with the building and letting moisture escape rather
+            than becoming trapped in the walls. That is why it is still specified
+            for listed buildings, conservation areas and traditional solid-wall
+            homes.
+          </p>
+          <p>
+            Modern lime render now comes pre-bagged, making it a practical and
+            consistent option. We supply and apply it where it is the right choice
+            for your building, giving you a sympathetic, breathable finish without
+            the guesswork.
+          </p>
+        </div>
+      </div>
+      <div class="container">
+        <div class="hp-lime-cta">
+          <div>
+            <h3>Got a period or listed building?</h3>
+            <p>
+              We fit lime render as well as modern <a href="/silicone-rendering-kent">silicone</a> and <a href="/monocouche-rendering-kent">monocouche</a>
+              systems, so we can finish a heritage home the way it should be
+              finished. If you own a period or listed building and need a breathable
+              lime render, get in touch and we will specify and apply the right,
+              sympathetic finish for your walls.
+            </p>
+          </div>
+          <div class="hp-actions">
+            <a class="hp-btn hp-btn--light" href="#quote">Get a Lime Render Quote</a>
+            <a class="hp-btn hp-btn--call" href={phoneHref}>Call {phone}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EWI (dark) -->
+    <section class="sp-section sp-dark" id="ewi">
+      <div class="container hp-ewi">
+        <div class="hp-ewi-text">
+          <p class="eyebrow">External wall insulation</p>
+          <h2>Render and insulation in one system</h2>
+          <p class="sp-lead">
+            As an accredited external wall insulation installer, we do more than
+            update your home's exterior. By fitting wall insulation beneath the
+            render, external wall insulation improves efficiency, keeps your house
+            warmer in winter, cuts heating bills and adds long-term value, all
+            while giving your walls a clean, modern finish.
+          </p>
+          <p>
+            External wall insulation is the ideal upgrade for solid-wall houses
+            losing heat through cold walls. Our insulated render and wall insulation
+            work combines the protection of a quality render with real comfort and
+            warmth. Whether you need rendering alone or full wall insulation, we
+            specify the right materials for your home for a finish built to last.
+          </p>
+          <a class="hp-btn hp-btn--call" href="#quote">Ask about external wall insulation</a>
+        </div>
+        <div class="hp-ewi-side">
+          <div class="sp-photo">
+            <img src="/images/external-wall-insulation-render-kent.jpg" alt="External wall insulation render on a single-storey extension with bifold doors in Kent" loading="lazy" width="1000" height="630" />
+          </div>
+          <ul class="hp-ewi-points">
+            <li><strong>Warmer in winter</strong><span>Keeps heat where it belongs</span></li>
+            <li><strong>Lower heating bills</strong><span>Real energy-efficiency gains</span></li>
+            <li><strong>Adds long-term value</strong><span>A modern, insulated exterior</span></li>
+            <li><strong>Ideal for solid walls</strong><span>Best fix for cold external walls</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <Timeline id="process" eyebrow="Our process" heading="How we work" steps={process.map((p) => ({ title: p.title, body: p.body }))} />
+
+    <!-- Areas (white) -->
+    <section class="sp-section sp-white" id="areas">
+      <div class="container">
+        <div class="hp-areas">
+          <div>
+            <p class="eyebrow">Areas we cover</p>
+            <h2>Rendering across Kent</h2>
+            <p class="sp-lead">
+              We provide rendering services in Kent and the surrounding areas. Our
+              rendering and plastering team covers Maidstone, Medway, Canterbury,
+              Ashford, Sittingbourne, Faversham, Folkestone, Dover, Tonbridge and the
+              Thanet towns, plus rendering in Tunbridge Wells and the wider West Kent
+              area.
+            </p>
+            <p>
+              Not sure if we cover you? Contact us. If you are in Kent, there is a
+              good chance we can help. Rendering in Kent is our specialism, and our
+              services cover the whole county.
+            </p>
+            <a class="sp-btn" href="/areas-we-cover">View all locations</a>
+          </div>
+          <div class="hp-map">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d377067.30211204704!2d0.506499357236282!3d51.18023840076859!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4ab573456f40e9bf%3A0x5be64ecf19ccfddb!2sKent%20Render%20Systems%20Ltd!5e0!3m2!1sen!2suk!4v1783910861327!5m2!1sen!2suk"
+              title="Kent Render Systems Ltd on Google Maps"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+        <ul class="hp-area-tags">
+          {areas.map((a) => (
+            <li>{areaHrefByLabel[a] ? <a href={areaHrefByLabel[a]}>{a}</a> : <span>{a}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <FinalBand
+      eyebrow="Free no-obligation quote"
+      heading="Get your free rendering quote today"
+      body="Ready to protect, preserve and upgrade your home? Contact Kent's external rendering specialists for a free, no-obligation quote today."
+      quoteLabel="Get Your Free Quote"
+      callLabel={`Call us on ${phone}`}
     />
 
-    <!-- Project gallery (soft) -->
-    <section class="section gallery" id="projects">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow">Recent work</p>
-            <h2>Kent homes Jack has rendered</h2>
-          </div>
-          <a class="text-link" href={projectsHubPath}>See all project write-ups &rarr;</a>
-        </div>
-        <ul class="gal-grid">
-          {gallery.map((g) => {
-            const inner = (
-              <>
-                <span class="gal-media">
-                  <img src={g.img} alt={g.alt} width="600" height="450" loading="lazy" />
-                </span>
-                <span class="gal-body">
-                  <strong>{g.title}</strong>
-                  <span class="gal-meta">
-                    <span><em>Where</em>{g.town}</span>
-                    <span><em>System</em>{g.system}</span>
-                    {g.colour && <span><em>Colour</em>{g.colour}</span>}
-                  </span>
-                  {g.href && <span class="gal-more">Read the project &rarr;</span>}
-                </span>
-              </>
-            );
-            return <li class="gal-card">{g.href ? <a href={g.href}>{inner}</a> : <div>{inner}</div>}</li>;
-          })}
-        </ul>
-      </div>
-    </section>
+    <FaqPanel heading="Frequently asked questions" faqs={faqs} side={false} />
 
-    <!-- Which render is right for you (white) -->
-    <section class="section compare" id="compare">
+    <!-- Contact (original design) -->
+    <section class="section section--sand" id="quote">
       <div class="container">
         <div class="section-head center">
-          <p class="eyebrow">Which render is right for you?</p>
-          <h2>Silicone, monocouche or lime</h2>
-          <p class="lead">Three systems, three different jobs. Jack will confirm which suits your walls at the free survey.</p>
-        </div>
-        <ul class="cmp-grid">
-          {comparison.map((c) => {
-            const extra = flags.comparisonLifespan ? pending.lifespan[c.key] : null;
-            return (
-              <li class:list={["cmp-card", `cmp-card--${c.key}`]}>
-                <h3>{c.name}</h3>
-                <dl>
-                  {c.rows.map(([k, v]) => (
-                    <div>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                  {extra?.lifespan && (
-                    <div>
-                      <dt>Typical lifespan</dt>
-                      <dd>{extra.lifespan}</dd>
-                    </div>
-                  )}
-                  {extra?.guarantee && (
-                    <div>
-                      <dt>Guarantee</dt>
-                      <dd>{extra.guarantee}</dd>
-                    </div>
-                  )}
-                </dl>
-                <div class="cmp-actions">
-                  <a class="cmp-quote" href="#quote">Quote for {c.name.toLowerCase()}</a>
-                  {c.href && <a class="text-link" href={c.href}>More about {c.name.toLowerCase()} &rarr;</a>}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-
-    <Timeline id="process" heading="From first call to finished walls" steps={steps} />
-
-    <!-- Guarantee band (dark photo) -->
-    <section class="guarantee">
-      <div class="container guarantee-inner">
-        <div>
-          <p class="guarantee-kicker">Peace of mind</p>
-          <h2>Manufacturer-backed guarantees</h2>
-          <p class="guarantee-lead">
-            As an approved installer, Jack's rendering is covered by manufacturer-backed guarantees. Ask him
-            what yours covers when he quotes.
-          </p>
-          {flags.guaranteeDetails && pending.guarantees.length > 0 && (
-            <ul class="guarantee-list">
-              {pending.guarantees.map((g) => (
-                <li><strong>{g.system}:</strong> {g.length}. {g.covers}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div class="guarantee-actions">
-          <a class="g-call" href={business.phoneHref}>Call {business.phone}</a>
-          <a class="g-quote" href="#quote">Get a free quote</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Areas (soft) with postcode checker -->
-    <section class="section areas" id="areas">
-      <div class="container areas-grid">
-        <div class="areas-main">
-          <p class="eyebrow">Areas covered</p>
-          <h2>Kent and the London borders, from Thanet to Bromley</h2>
-          <div class="area-groups">
-            {areaGroups.map((g) => (
-              <div class="area-group">
-                <h3>{g.title}</h3>
-                <ul>
-                  {g.towns.map((t) => (
-                    <li>{t.href ? <a href={t.href}>{t.label}</a> : t.label}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <a class="text-link" href="/areas-we-cover">All areas we cover &rarr;</a>
-        </div>
-        <aside class="pc-side">
-          <form class="pc-panel" data-pc>
-            <h3>Do we cover you?</h3>
-            <label for="pc-input">Enter your postcode</label>
-            <div class="pc-row">
-              <input id="pc-input" type="text" autocomplete="postal-code" autocapitalize="characters" placeholder="e.g. CT5 4QG" required />
-              <button type="submit">Check</button>
-            </div>
-            <p class="pc-result" data-pc-result role="status" aria-live="polite"></p>
-          </form>
-        </aside>
-      </div>
-    </section>
-
-    <FaqPanel faqs={faqs} />
-
-    <!-- Final quote band (accent) -->
-    <section class="final">
-      <div class="container final-inner">
-        <div>
+          <p class="eyebrow">Get in touch</p>
           <h2>Get your free rendering quote</h2>
-          <p>Tell Jack what you need and where you are. Free, no-obligation quotes across Kent and the London borders.</p>
-        </div>
-        <div class="final-actions">
-          <a class="f-call" href={business.phoneHref}>Call {business.phone}</a>
-          <a class="f-quote" href="#quote">Get a free quote</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Map -->
-    <section class="map" aria-label="Find us">
-      <div class="container map-grid">
-        <div class="map-nap">
-          <h2>{business.legalName}</h2>
-          <address>
-            {business.address.map((line) => <span>{line}</span>)}
-          </address>
-          <p><a href={business.phoneHref}>{business.phone}</a></p>
-          <p>{business.hoursLong}</p>
-        </div>
-        <div class="map-frame">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d377067.30211204704!2d0.506499357236282!3d51.18023840076859!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4ab573456f40e9bf%3A0x5be64ecf19ccfddb!2sKent%20Render%20Systems%20Ltd!5e0!3m2!1sen!2suk!4v1783910861327!5m2!1sen!2suk"
-            title="Kent Render Systems Ltd on Google Maps"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
+          <p class="lead">
+            Send us a message about your project, or call and we will talk it
+            through. We cover Kent and the surrounding areas and are happy to advise
+            on the right render system for your property.
+          </p>
         </div>
       </div>
+      <ContactSection />
     </section>
 
     <StickyContact />
   </div>
 </Layout>
 
-<script>
-  // Postcode checker. Outward codes for the towns listed in the areas section
-  // (open question for Jack in homeFlags.ts).
-  const covered = (outward: string): boolean => {
-    const m = outward.match(/^([A-Z]{1,2})(\d{1,2})/);
-    if (!m) return false;
-    const [, area, num] = m;
-    const n = Number(num);
-    if (["CT", "ME", "DA", "BR"].includes(area)) return true;
-    if (area === "TN") return (n >= 1 && n <= 18) || (n >= 23 && n <= 30);
-    if (area === "SE") return n === 9;
-    return false;
-  };
-  document.querySelectorAll<HTMLFormElement>("[data-pc]").forEach((form) => {
-    const input = form.querySelector<HTMLInputElement>("input");
-    const out = form.querySelector<HTMLElement>("[data-pc-result]");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!input || !out) return;
-      const raw = input.value.toUpperCase().replace(/\s+/g, "");
-      const outward = raw.length > 4 ? raw.slice(0, raw.length - 3) : raw;
-      if (!/^[A-Z]{1,2}\d/.test(outward)) {
-        out.className = "pc-result pc-result--warn";
-        out.textContent = "That does not look like a UK postcode. Try something like CT5 4QG.";
-        return;
-      }
-      if (covered(outward)) {
-        out.className = "pc-result pc-result--ok";
-        out.innerHTML = `Good news, ${outward} looks like it is in Jack's area. <a href="#quote">Get a free quote</a>`;
-      } else {
-        out.className = "pc-result pc-result--warn";
-        out.innerHTML = `${outward} is outside our usual area, but it is worth a call: <a href="tel:+447707564597">07707 564597</a>`;
-      }
-    });
-  });
-</script>
-
 <style>
-  /* Wider content and responsive gutters on this page (trust-first spec). */
-  :global(html:has(.home-trust)) {
-    --container: var(--wrap);
-  }
-  :global(html:has(.home-trust) .container) {
-    padding-inline: var(--gutter);
-  }
-
-  .sec-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 12px 40px;
-    margin-bottom: 36px;
-  }
-  .sec-head h2 {
-    margin: 0;
-  }
-  .sec-head-note {
-    margin: 0;
-    max-width: 46ch;
-    color: var(--ink-soft);
-  }
-
-  /* Trust strip */
-  .strip {
-    background: var(--white);
-    border-bottom: 1px solid var(--line);
-    padding-block: 22px;
-  }
-  .strip-row {
+  .hp-svc {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 24px;
   }
-  @media (min-width: 700px) {
-    .strip-row {
-      grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 820px) {
+    .hp-svc {
+      grid-template-columns: 1fr 1fr;
     }
   }
-  @media (min-width: 1100px) {
-    .strip-row {
-      grid-template-columns: repeat(6, 1fr);
-    }
-  }
-  .strip-item {
-    display: grid;
-    align-content: center;
-    gap: 2px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    text-align: center;
-    min-width: 0;
-  }
-  .strip-item strong {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    color: var(--ink);
-  }
-  .strip-item span {
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-  }
-  .strip-item--google {
-    background: var(--sand);
-  }
-  .strip-stars {
-    color: #f5b301;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-  }
-
-  /* Services */
-  .sec-head--center {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: 10px;
-    max-width: 760px;
-    margin-inline: auto;
-  }
-  .sec-head--center .sec-head-note {
-    max-width: 60ch;
-    font-size: 1.05rem;
-  }
-  .svc-grid {
-    display: grid;
-    gap: 20px;
-  }
-  @media (min-width: 640px) {
-    .svc-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  /* Desktop: three cards on the first row, two wider ones below. */
-  @media (min-width: 1100px) {
-    .svc-grid {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 24px;
-    }
-    .svc-card {
-      grid-column: span 2;
-    }
-    .svc-card:nth-child(n + 4) {
-      grid-column: span 3;
-    }
-    .svc-card:nth-child(n + 4) .svc-media {
-      aspect-ratio: 16 / 7;
-    }
-  }
-  .svc-card a {
+  .hp-svc-card a {
     display: flex;
     flex-direction: column;
     height: 100%;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--white);
-    box-shadow: var(--shadow-sm, 0 1px 2px rgba(10, 31, 68, 0.06));
+    box-shadow: var(--shadow-sm);
+    color: inherit;
     transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
   }
-  .svc-card a:hover {
-    box-shadow: var(--shadow-md);
+  .hp-svc-card a:hover {
     border-color: var(--role-accent);
+    box-shadow: var(--shadow-md);
     transform: translateY(-3px);
   }
-  .svc-media {
+  .hp-svc-media {
     position: relative;
-    overflow: hidden;
-    flex: none;
     display: block;
+    flex: none;
     aspect-ratio: 16 / 9;
+    overflow: hidden;
     background: var(--sand-2);
   }
-  .svc-media img {
+  .hp-svc-media img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .svc-tag {
+  .hp-tag {
     position: absolute;
-    left: 14px;
-    top: 14px;
+    left: 16px;
+    top: 16px;
     padding: 6px 12px;
     border-radius: 999px;
     background: var(--role-dark);
     color: #fff;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
   }
-  .svc-body {
+  .hp-svc-body {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 22px 22px 24px;
     flex: 1;
-    color: var(--ink-soft);
-    font-size: 1rem;
-    line-height: 1.5;
+    padding: 28px;
   }
-  .svc-name {
+  .hp-svc-body .sp-icon {
+    margin: -56px 0 0;
+    border: 4px solid var(--white);
+    width: 60px;
+    height: 60px;
+  }
+  .hp-svc-body strong {
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: 1.6rem;
     line-height: 1.2;
     color: var(--ink);
   }
-  .svc-best {
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: var(--sand);
-    color: var(--ink);
-    font-size: 0.95rem;
+  .hp-svc-text {
+    color: var(--ink-soft);
+    font-size: 1.02rem;
   }
-  .svc-best b {
-    color: var(--krs-deep);
-  }
-  .svc-points {
-    display: grid;
-    gap: 6px;
-  }
-  .svc-point {
-    position: relative;
-    padding-left: 28px;
-    color: var(--ink);
-  }
-  .svc-point::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.2em;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--role-success)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
-      center / 12px no-repeat;
-  }
-  .svc-more {
-    margin-top: auto;
-    align-self: flex-start;
-    padding: 11px 18px;
-    border-radius: 999px;
-    background: var(--role-accent);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.95rem;
-  }
-  .svc-card a:hover .svc-more {
-    background: var(--role-dark);
-  }
-  .svc-foot {
-    display: flex;
-    flex-wrap: wrap;
+  .hp-btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 14px 28px;
-    margin-top: 36px;
-    text-align: center;
-    color: var(--ink-soft);
-  }
-  .svc-foot p {
-    margin: 0;
-  }
-  .svc-foot-btn {
-    padding: 12px 22px;
+    align-self: flex-start;
+    min-height: 50px;
+    margin-top: auto;
+    padding: 0 24px;
     border-radius: 999px;
-    border: 2px solid var(--role-accent);
-    color: var(--role-accent);
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .svc-foot-btn:hover {
     background: var(--role-accent);
     color: #fff;
+    font-family: var(--font-display);
+    font-weight: 800;
   }
-
-  /* Gallery */
-  .gallery {
-    background: var(--sand);
+  .hp-btn--light {
+    background: #fff;
+    color: var(--ink);
   }
-  .gal-grid {
+  .hp-btn--call {
+    background: var(--role-call);
+    color: var(--role-call-ink);
+  }
+  .hp-center {
+    margin-top: 36px;
+    text-align: center;
+  }
+  .hp-gal {
     display: grid;
-    gap: 20px;
+    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
   }
-  @media (min-width: 640px) {
-    .gal-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1000px) {
-    .gal-grid {
+  @media (min-width: 900px) {
+    .hp-gal {
       grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
   }
-  .gal-card > a,
-  .gal-card > div {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: var(--white);
+  .hp-gal-tile {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
     border-radius: var(--radius);
     overflow: hidden;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    background: rgba(255, 255, 255, 0.06);
   }
-  .gal-card > a:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-3px);
-  }
-  .gal-media {
-    position: relative;
-    overflow: hidden;
-    display: block;
-    aspect-ratio: 4 / 3;
-    background: var(--sand-2);
-  }
-  .gal-media img {
+  .hp-gal-tile img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .gal-body {
-    display: grid;
-    gap: 10px;
-    padding: 18px 20px 20px;
-  }
-  .gal-body strong {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-  }
-  .gal-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .gal-meta > span {
-    display: inline-flex;
-    gap: 6px;
-    padding: 4px 10px;
+  .hp-gal-tile figcaption {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 6px 12px;
     border-radius: 999px;
-    background: var(--white);
-    border: 1px solid var(--line);
-    font-size: 0.82rem;
+    background: rgba(255, 255, 255, 0.95);
     color: var(--ink);
-  }
-  .gal-meta em {
-    font-style: normal;
-    color: var(--ink-soft);
-  }
-  .gal-more {
+    font-size: 0.85rem;
     font-weight: 700;
-    color: var(--krs-deep);
   }
-
-  /* Comparison */
-  .cmp-grid {
+  .hp-gal-ph {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    padding: 20px;
+    border: 2px dashed rgba(255, 255, 255, 0.25);
+    text-align: center;
+    color: #d3dbe6;
+  }
+  .hp-ph-mark {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--role-call);
+  }
+  .hp-gal-ph strong {
+    color: #fff;
+  }
+  .hp-five {
     display: grid;
     gap: 20px;
   }
-  @media (min-width: 900px) {
-    .cmp-grid {
-      grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 700px) {
+    .hp-five {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
-  .cmp-card {
+  @media (min-width: 1100px) {
+    .hp-five {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 24px;
+    }
+    .hp-five > li {
+      grid-column: span 2;
+    }
+    .hp-five > li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+  .hp-types {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 760px) {
+    .hp-types {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .hp-types {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+  }
+  .hp-type {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--line);
-    border-top: 5px solid var(--role-accent);
-    border-radius: var(--radius);
-    padding: 26px;
-    background: var(--white);
-    box-shadow: var(--shadow-sm);
+    gap: 12px;
   }
-  .cmp-card--monocouche {
-    border-top-color: var(--role-dark);
+  .hp-type--us {
+    border-top: 4px solid var(--role-accent);
   }
-  .cmp-card--lime {
-    border-top-color: var(--role-call);
-  }
-  .cmp-card h3 {
-    margin-bottom: 16px;
-  }
-  .cmp-card dl {
-    margin: 0 0 20px;
-    display: grid;
-    gap: 14px;
-    flex: 1;
-  }
-  .cmp-card dt {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .cmp-card dd {
-    margin: 2px 0 0;
-    color: var(--ink);
-  }
-  .cmp-actions {
+  .hp-type-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 18px;
+    justify-content: space-between;
+    gap: 8px 12px;
   }
-  .cmp-quote {
-    display: inline-flex;
-    align-items: center;
-    min-height: 46px;
-    padding: 0 20px;
-    border-radius: 999px;
-    background: var(--role-accent);
-    color: #fff;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-  }
-  .cmp-quote:hover {
-    background: var(--krs-deep);
-  }
-
-  /* Guarantee band */
-  .guarantee {
-    position: relative;
-    isolation: isolate;
-    padding-block: clamp(64px, 6vw, 120px);
-    color: #d3dbe6;
-    background:
-      linear-gradient(100deg, rgba(21, 32, 59, 0.96), rgba(21, 32, 59, 0.82)),
-      url("/images/home/guarantee-render-finish-close-up.jpg") center / cover no-repeat,
-      var(--role-dark);
-  }
-  .guarantee-inner {
-    display: grid;
-    gap: 28px;
-    align-items: center;
-  }
-  @media (min-width: 900px) {
-    .guarantee-inner {
-      grid-template-columns: 1fr auto;
-    }
-  }
-  .guarantee-kicker {
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.8rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--role-call);
-  }
-  .guarantee h2 {
-    color: #fff;
+  .hp-type-head h3 {
     margin: 0;
   }
-  .guarantee-lead {
-    margin: 14px 0 0;
-    max-width: 60ch;
-    font-size: 1.1rem;
+  .hp-type-head h3 a {
+    color: var(--ink);
   }
-  .guarantee-list {
-    margin-top: 16px;
+  .hp-fit {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e3f3ea;
+    color: #1d6b43;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .hp-link {
+    margin-top: auto;
+    font-weight: 700;
+    color: var(--krs-deep);
+  }
+  .hp-lime-cta {
     display: grid;
-    gap: 6px;
+    gap: 24px;
+    align-items: center;
+    margin-top: clamp(40px, 4vw, 64px);
+    padding: clamp(28px, 3vw, 44px);
+    border-radius: var(--radius-lg);
+    background: var(--role-dark);
+    color: #d3dbe6;
   }
-  .guarantee-actions,
-  .final-actions {
+  @media (min-width: 900px) {
+    .hp-lime-cta {
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+    }
+  }
+  .hp-lime-cta h3 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: 1.5rem;
+  }
+  .hp-lime-cta p {
+    margin: 0;
+    max-width: 70ch;
+  }
+  .hp-lime-cta a:not(.hp-btn) {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .hp-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
-  .g-call,
-  .f-call,
-  .g-quote,
-  .f-quote {
-    display: inline-flex;
+  .hp-ewi {
+    display: grid;
+    gap: 40px;
     align-items: center;
-    justify-content: center;
-    min-height: 54px;
-    padding: 0 26px;
-    border-radius: 999px;
-    font-family: var(--font-display);
-    font-weight: 800;
   }
-  .g-call,
-  .f-call {
-    background: var(--role-call);
-    color: var(--role-call-ink);
+  @media (min-width: 960px) {
+    .hp-ewi {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(40px, 5vw, 96px);
+    }
   }
-  .g-quote {
-    border: 2px solid rgba(255, 255, 255, 0.45);
+  .hp-ewi-text .sp-lead {
+    margin-bottom: 16px;
+  }
+  .hp-ewi-text .hp-btn {
+    margin-top: 12px;
+  }
+  .hp-ewi-points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+  }
+  .hp-ewi-points li {
+    display: grid;
+    gap: 2px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .hp-ewi-points strong {
     color: #fff;
+    font-family: var(--font-display);
   }
-  .g-quote:hover {
-    border-color: #fff;
+  .hp-ewi-points span {
+    font-size: 0.9rem;
+    color: #c7d0da;
   }
-
-  /* Areas */
-  .areas {
-    background: var(--sand);
-  }
-  .areas-grid {
+  .hp-areas {
     display: grid;
     gap: 36px;
-    align-items: start;
+    align-items: stretch;
   }
-  .areas-grid > * {
+  .hp-areas > * {
     min-width: 0;
   }
   @media (min-width: 960px) {
-    .areas-grid {
-      grid-template-columns: 1fr 380px;
+    .hp-areas {
+      grid-template-columns: 1fr 1fr;
       gap: clamp(40px, 5vw, 96px);
     }
-    .pc-side {
-      position: sticky;
-      top: calc(var(--header-h) + 24px);
-    }
   }
-  .area-groups {
-    display: grid;
-    gap: 24px;
-    margin: 28px 0;
-  }
-  @media (min-width: 700px) {
-    .area-groups {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .area-group h3 {
-    font-size: 1.05rem;
-    margin-bottom: 10px;
-  }
-  .area-group ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .area-group a {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--white);
-    border: 1px solid var(--line);
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .area-group a:hover {
-    border-color: var(--role-accent);
-    color: var(--krs-deep);
-  }
-  .pc-panel {
-    background: var(--role-dark);
-    color: #d3dbe6;
-    border-radius: var(--radius-lg);
-    padding: 28px;
-    box-shadow: var(--shadow-md);
-  }
-  .pc-panel h3 {
-    color: #fff;
-    margin-bottom: 14px;
-  }
-  .pc-panel label {
-    display: block;
-    font-weight: 600;
-    font-size: 0.92rem;
-    margin-bottom: 8px;
-  }
-  .pc-row {
-    display: flex;
-    gap: 8px;
-  }
-  .pc-row input {
-    flex: 1;
-    min-width: 0;
-    font: inherit;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 0;
-    text-transform: uppercase;
-  }
-  .pc-row button {
-    min-height: 48px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--role-call);
-    color: var(--role-call-ink);
-    font: inherit;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .pc-result {
-    margin: 14px 0 0;
-    font-size: 0.95rem;
-  }
-  .pc-result:empty {
-    display: none;
-  }
-  .pc-result :global(a) {
-    color: #fff;
-    font-weight: 700;
-    text-decoration: underline;
-  }
-  .pc-result--ok {
-    color: #fff;
-  }
-
-  /* Final band (accent) */
-  .final {
-    background: var(--role-accent);
-    color: #e6eefb;
-    padding-block: clamp(48px, 5vw, 88px);
-  }
-  .final-inner {
-    display: grid;
-    gap: 24px;
-    align-items: center;
-  }
-  @media (min-width: 900px) {
-    .final-inner {
-      grid-template-columns: 1fr auto;
-    }
-  }
-  .final h2 {
-    color: #fff;
-    margin: 0 0 8px;
-  }
-  .final p {
+  .hp-areas h2 {
     margin: 0;
-    font-size: 1.1rem;
   }
-  .f-quote {
-    background: #fff;
-    color: var(--ink);
-  }
-  .f-call {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
-  }
-
-  /* Map */
-  .map {
-    padding-block: clamp(48px, 5vw, 88px);
-    background: var(--white);
-  }
-  .map-grid {
-    display: grid;
-    gap: 28px;
-    align-items: stretch;
-  }
-  .map-grid > * {
-    min-width: 0;
-  }
-  @media (min-width: 900px) {
-    .map-grid {
-      grid-template-columns: 340px 1fr;
-    }
-  }
-  .map-nap h2 {
-    font-size: 1.5rem;
-  }
-  .map-nap address {
-    font-style: normal;
-    display: grid;
-    margin-bottom: 14px;
+  .hp-areas p:not(.eyebrow) {
     color: var(--ink-soft);
   }
-  .map-nap p {
-    margin: 0 0 6px;
-    color: var(--ink-soft);
-  }
-  .map-nap a {
-    font-weight: 700;
-    color: var(--krs-deep);
-  }
-  .map-frame {
-    min-height: 340px;
+  .hp-map {
+    min-height: 360px;
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--line);
   }
-  .map-frame iframe {
+  .hp-map iframe {
+    display: block;
     width: 100%;
     height: 100%;
-    min-height: 340px;
+    min-height: 360px;
     border: 0;
-    display: block;
+  }
+  .hp-area-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 36px;
+    padding: 0;
+    list-style: none;
+  }
+  .hp-area-tags a,
+  .hp-area-tags span {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .hp-area-tags a:hover {
+    border-color: var(--role-accent);
+    color: var(--krs-deep);
   }
 </style>

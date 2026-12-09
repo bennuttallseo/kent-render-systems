@@ -8,6 +8,8 @@ interface Props {
   // Reviewer name -> exact phrase from their review to show in bold.
   highlights?: Record<string, string>;
   heading?: string;
+  intro?: string;
+  eyebrow?: string;
 }
 
 const {
@@ -15,6 +17,8 @@ const {
   pinned = [],
   highlights = {},
   heading = "What customers say about Jack",
+  intro,
+  eyebrow = "Google reviews",
 } = Astro.props;
 
 const ordered: Review[] = [
@@ -38,8 +42,9 @@ const LONG = 210;
   <div class="rv-wrap">
     <div class="rv-head">
       <div>
-        <p class="eyebrow">Google reviews</p>
+        <p class="eyebrow">{eyebrow}</p>
         <h2>{heading}</h2>
+        {intro && <p class="rv-intro">{intro}</p>}
       </div>
       <p class="rv-summary">
         <span class="rv-stars" aria-hidden="true">★★★★★</span>
@@ -123,6 +128,11 @@ const LONG = 210;
 </script>
 
 <style>
+  .rv-intro {
+    margin: 10px 0 0;
+    max-width: 62ch;
+    color: var(--ink-soft);
+  }
   .rv {
     background: var(--sand);
     padding-block: clamp(56px, 4vw + 36px, 104px);

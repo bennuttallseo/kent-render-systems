@@ -1,0 +1,90 @@
+---
+import { flags } from "../../data/homeFlags";
+import { REVIEW_COUNT } from "../../data/reviewsConfig";
+import { trustItems } from "../../data/trustContent";
+
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+---
+
+<section class="strip" aria-label="Accreditations">
+  <div class="container">
+    {label && <p class="strip-label">{label}</p>}
+    <ul class="strip-row">
+      {trustItems.map((t) => (
+        <li class="strip-item">
+          {flags.manufacturerLogos && t.logo ? (
+            <img src={t.logo} alt={`${t.name} ${t.note}`} height="40" loading="lazy" />
+          ) : (
+            <>
+              <strong>{t.name}</strong>
+              <span>{t.note}</span>
+            </>
+          )}
+        </li>
+      ))}
+      <li class="strip-item strip-item--google">
+        <strong><span class="strip-stars" aria-hidden="true">★★★★★</span> 5.0</strong>
+        <span>{REVIEW_COUNT} Google reviews</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .strip-label {
+    margin: 0 0 14px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .strip {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    padding-block: 22px;
+  }
+  .strip-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .strip-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .strip-row {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  .strip-item {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+    min-width: 0;
+  }
+  .strip-item strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .strip-item span {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+  .strip-item--google {
+    background: var(--sand);
+  }
+  .strip-stars {
+    color: #f5b301;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+</style>

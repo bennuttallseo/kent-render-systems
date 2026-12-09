@@ -326,3 +326,11 @@ ul {
     transition: none !important;
   }
 }
+
+/* Trust-first pages (homepage and service pages): wider content, responsive gutters. */
+html:has(.trust-page) {
+  --container: var(--wrap);
+}
+html:has(.trust-page) .container {
+  padding-inline: var(--gutter);
+}

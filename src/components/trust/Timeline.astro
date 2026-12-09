@@ -9,9 +9,10 @@ interface Props {
   eyebrow?: string;
   heading: string;
   steps: Step[];
+  lead?: string;
 }
 
-const { id, eyebrow = "How it works", heading, steps } = Astro.props;
+const { id, eyebrow = "How it works", heading, steps, lead } = Astro.props;
 ---
 
 <section class="tl" id={id}>
@@ -19,8 +20,9 @@ const { id, eyebrow = "How it works", heading, steps } = Astro.props;
     <div class="section-head center">
       <p class="eyebrow">{eyebrow}</p>
       <h2>{heading}</h2>
+      {lead && <p class="lead">{lead}</p>}
     </div>
-    <ol class="tl-steps">
+    <ol class="tl-steps" style={`--tl-cols: ${steps.length}`}>
       {steps.map((s, i) => (
         <li class:list={["tl-step", { "tl-step--last": i === steps.length - 1 }]}>
           <span class="tl-badge">{String(i + 1).padStart(2, "0")}</span>
@@ -101,7 +103,7 @@ const { id, eyebrow = "How it works", heading, steps } = Astro.props;
   }
   @media (min-width: 1000px) {
     .tl-steps {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(var(--tl-cols, 5), 1fr);
       gap: 22px;
     }
     .tl-step {

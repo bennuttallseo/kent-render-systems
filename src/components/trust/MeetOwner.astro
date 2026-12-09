@@ -14,13 +14,16 @@ interface Props {
   imageAlt: string;
   heading: string;
   intro: string;
-  tiles: Tile[];
+  tiles?: Tile[];
   // A real review and an exact phrase from it (different from the hero bubble).
-  quote: { name: string; phrase: string };
-  location: string;
+  quote?: { name: string; phrase: string };
+  location?: string;
+  kicker?: string;
+  showCall?: boolean;
+  paragraphs?: string[];
 }
 
-const { image, imageAlt, heading, intro, tiles, quote, location } = Astro.props;
+const { image, imageAlt, heading, intro, tiles = [], quote, location, paragraphs = [], kicker = "Who you'll speak to", showCall = true } = Astro.props;
 
 const icons: Record<Tile["icon"], string> = {
   phone:
@@ -40,16 +43,17 @@ const icons: Record<Tile["icon"], string> = {
           <span class="ob-stars" aria-hidden="true">★★★★★</span>
           5.0 from {REVIEW_COUNT} Google reviews
         </span>
-        <span class="owner-badge owner-badge--place">{location}</span>
+        {location && <span class="owner-badge owner-badge--place">{location}</span>}
       </div>
     </div>
 
     <div class="owner-text">
-      <p class="owner-kicker">Who you'll speak to</p>
+      <p class="owner-kicker">{kicker}</p>
       <h2>{heading}</h2>
       <p class="owner-intro">{intro}</p>
+      {paragraphs.map((p) => <p class="owner-para">{p}</p>)}
 
-      <ul class="owner-tiles">
+      {tiles.length > 0 && <ul class="owner-tiles">
         {tiles.map((t) => (
           <li>
             <span class="ot-icon">
@@ -59,18 +63,25 @@ const icons: Record<Tile["icon"], string> = {
             <span>{t.body}</span>
           </li>
         ))}
-      </ul>
+      </ul>}
 
-      <div class="owner-quote">
-        <PullQuote name={quote.name} phrase={quote.phrase} />
-      </div>
+      {quote && (
+        <div class="owner-quote">
+          <PullQuote name={quote.name} phrase={quote.phrase} />
+        </div>
+      )}
 
-      <a class="owner-call" href={business.phoneHref}>Call {business.owner} on {business.phone}</a>
+      {showCall && <a class="owner-call" href={business.phoneHref}>Call {business.owner} on {business.phone}</a>}
     </div>
   </div>
 </section>
 
 <style>
+  .owner-para {
+    margin: 12px 0 0;
+    max-width: 62ch;
+    color: #c7d0da;
+  }
   .owner {
     background:
       radial-gradient(800px 500px at 0% 100%, rgba(30, 91, 184, 0.3), transparent 70%),

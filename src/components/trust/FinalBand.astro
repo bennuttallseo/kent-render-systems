@@ -1,0 +1,96 @@
+---
+import { business } from "../../data/business";
+
+interface Props {
+  heading?: string;
+  body?: string;
+  quoteHref?: string;
+  eyebrow?: string;
+  quoteLabel?: string;
+  callLabel?: string;
+}
+const {
+  heading = "Get your free rendering quote",
+  body = "Tell Jack what you need and where you are. Free, no-obligation quotes across Kent and the London borders.",
+  quoteHref = "#quote",
+  eyebrow,
+  quoteLabel = "Get a free quote",
+  callLabel,
+} = Astro.props;
+---
+
+<section class="final">
+  <div class="container final-inner">
+    <div>
+      {eyebrow && <p class="final-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      <p>{body}</p>
+    </div>
+    <div class="final-actions">
+      <a class="f-call" href={business.phoneHref}>{callLabel ?? `Call ${business.phone}`}</a>
+      <a class="f-quote" href={quoteHref}>{quoteLabel}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final-eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #cfe0fa;
+  }
+  .final-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .f-call,
+  .f-quote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 0 26px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .f-call {
+    background: var(--role-call);
+    color: var(--role-call-ink);
+  }
+  .final {
+    background: var(--role-accent);
+    color: #e6eefb;
+    padding-block: clamp(48px, 5vw, 88px);
+  }
+  .final-inner {
+    display: grid;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .final-inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .final h2 {
+    color: #fff;
+    margin: 0 0 8px;
+  }
+  .final p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .f-quote {
+    background: #fff;
+    color: var(--ink);
+  }
+  .f-call {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+  }
+</style>

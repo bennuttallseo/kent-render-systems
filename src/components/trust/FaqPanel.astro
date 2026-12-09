@@ -12,13 +12,16 @@ interface Props {
   id?: string;
   heading?: string;
   faqs: Faq[];
+  quoteHref?: string;
+  // Side panel with a call button and quote link.
+  side?: boolean;
 }
 
-const { id = "faq", heading = "Questions people ask Jack", faqs } = Astro.props;
+const { id = "faq", heading = "Questions people ask Jack", faqs, quoteHref = "#quote", side = true } = Astro.props;
 ---
 
 <section class="faq" id={id}>
-  <div class="container faq-grid">
+  <div class:list={["container faq-grid", { "faq-grid--solo": !side }]}>
     <div class="faq-main">
       <p class="eyebrow">FAQs</p>
       <h2>{heading}</h2>
@@ -34,18 +37,22 @@ const { id = "faq", heading = "Questions people ask Jack", faqs } = Astro.props;
         ))}
       </div>
     </div>
-    <aside class="faq-side">
+    {side && <aside class="faq-side">
       <div class="faq-panel">
         <h3>Still not sure?</h3>
         <p>Ask {business.owner} directly. He will tell you straight which render suits your walls.</p>
         <a class="faq-call" href={business.phoneHref}>Call {business.phone}</a>
-        <a class="faq-quote" href="#quote">Or get a free quote</a>
+        <a class="faq-quote" href={quoteHref}>Or get a free quote</a>
       </div>
-    </aside>
+    </aside>}
   </div>
 </section>
 
 <style>
+  .faq-grid.faq-grid--solo {
+    display: block;
+    max-width: 900px;
+  }
   .faq {
     background: var(--white);
     padding-block: clamp(56px, 4vw + 36px, 104px);

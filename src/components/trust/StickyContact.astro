@@ -31,7 +31,7 @@ const phoneIcon =
 
 <script>
   // Slide the bar and pill away while any quote form is on screen.
-  const forms = document.querySelectorAll("[data-quote-form]");
+  const forms = document.querySelectorAll("[data-quote-form], [data-contact-form]");
   const bits = document.querySelectorAll<HTMLElement>("[data-sticky-contact]");
   if (forms.length && "IntersectionObserver" in window) {
     const visible = new Set<Element>();

@@ -6,8 +6,12 @@ import QuoteForm from "./QuoteForm.astro";
 
 interface Props {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   lead: string;
+  // Lead contains trusted internal links.
+  leadHtml?: boolean;
+  ticksTitle?: string;
+  ghost?: { label: string; href: string };
   pill: string;
   image: string;
   imageAlt: string;
@@ -15,9 +19,13 @@ interface Props {
   // A real review and an exact phrase from it.
   bubble: { name: string; phrase: string };
   chips?: string[];
+  // Service pages: show this photo on the right instead of the quote form.
+  media?: { src: string; alt: string; width: number; height: number };
+  quoteHref?: string;
+  stats?: { value: string; unit: string; label: string }[];
 }
 
-const { title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips } = Astro.props;
+const { ticksTitle, leadHtml = false, ghost, title, subtitle, lead, pill, image, imageAlt, ticks, bubble, chips, media, quoteHref = "#quote", stats = [] } = Astro.props;
 
 const bubbleReview = findReview(bubble.name);
 if (!bubbleReview.text.includes(bubble.phrase)) {
@@ -25,14 +33,14 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
 }
 ---
 
-<section class="t-hero">
-  <img class="t-hero-bg" src={image} alt={imageAlt} width="768" height="576" fetchpriority="high" decoding="async" />
+<section class:list={["t-hero", { "t-hero--media": media }]}>
+  {!media && <img class="t-hero-bg" src={image} alt={imageAlt} width="768" height="576" fetchpriority="high" decoding="async" />}
   <div class="container t-hero-grid">
     <div class="t-hero-text">
       <p class="t-pill"><span class="t-dot" aria-hidden="true"></span>{pill}</p>
       <h1>{title}</h1>
-      <p class="t-sub">{subtitle}</p>
-      <p class="t-lead">{lead}</p>
+      {subtitle && <p class="t-sub">{subtitle}</p>}
+      {leadHtml ? <p class="t-lead" set:html={lead} /> : <p class="t-lead">{lead}</p>}
 
       <div class="t-ctas">
         <a class="t-call" href={business.phoneHref}>
@@ -42,11 +50,12 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
             <small>Tap to call {business.owner}, {business.hoursShort}</small>
           </span>
         </a>
-        <a class="t-ghost" href="#quote">Get a free quote</a>
+        <a class="t-ghost" href={ghost?.href ?? quoteHref}>{ghost?.label ?? "Get a free quote"}</a>
       </div>
 
       <div class="t-rating"><RatingCard /></div>
 
+      {ticksTitle && <p class="t-ticks-title">{ticksTitle}</p>}
       <ul class="t-ticks">
         {ticks.map((t) => (
           <li>
@@ -57,13 +66,35 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
       </ul>
     </div>
 
-    <div class="t-hero-form">
-      <figure class="t-bubble">
-        <blockquote>“{bubble.phrase}”</blockquote>
-        <figcaption>{bubbleReview.name}, Google review</figcaption>
-      </figure>
-      <QuoteForm chips={chips} />
-    </div>
+    {media ? (
+      <div class="t-hero-media">
+        <div class="t-photo">
+          <img src={media.src} alt={media.alt} width={media.width} height={media.height} fetchpriority="high" decoding="async" />
+          {stats.length > 0 && (
+            <div class="t-stats">
+              {stats.map((st) => (
+                <div class="t-stat">
+                  <strong>{st.value}<span>{st.unit}</span></strong>
+                  <small>{st.label}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <figure class="t-bubble">
+          <blockquote>“{bubble.phrase}”</blockquote>
+          <figcaption>{bubbleReview.name}, Google review</figcaption>
+        </figure>
+      </div>
+    ) : (
+      <div class="t-hero-form">
+        <figure class="t-bubble">
+          <blockquote>“{bubble.phrase}”</blockquote>
+          <figcaption>{bubbleReview.name}, Google review</figcaption>
+        </figure>
+        <QuoteForm chips={chips} />
+      </div>
+    )}
   </div>
 </section>
 
@@ -161,6 +192,11 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
     font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.4rem);
     color: var(--role-call);
   }
+  .t-lead :global(a) {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .t-lead {
     margin: 16px 0 0;
     max-width: 60ch;
@@ -226,6 +262,15 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
   .t-rating {
     margin-top: 24px;
   }
+  .t-ticks-title {
+    margin: 24px 0 -12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--role-call);
+  }
   .t-ticks {
     display: grid;
     gap: 10px 24px;
@@ -287,6 +332,92 @@ if (!bubbleReview.text.includes(bubble.phrase)) {
       right: -14px;
       max-width: 300px;
       margin: 0;
+      transform: rotate(2.5deg);
+    }
+  }
+  /* Image mode (service pages) */
+  .t-hero--media {
+    background:
+      radial-gradient(700px 480px at 100% 0%, rgba(30, 91, 184, 0.36), transparent 70%),
+      var(--role-dark);
+  }
+  .t-hero--media::before {
+    display: none;
+  }
+  .t-hero-media {
+    position: relative;
+    padding: 0 0 18px 18px;
+  }
+  .t-hero-media::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 72%;
+    height: 72%;
+    border-radius: var(--radius-lg);
+    background: var(--role-accent);
+  }
+  .t-photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    background: #22304f;
+  }
+  .t-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .t-stats {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  .t-stat {
+    min-width: 92px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+  }
+  .t-stat strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .t-stat strong span {
+    margin-left: 2px;
+    font-size: 0.85rem;
+  }
+  .t-stat small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: var(--ink-soft);
+  }
+  .t-hero-media .t-bubble {
+    position: relative;
+    margin: 16px 0 0;
+    z-index: 2;
+  }
+  @media (min-width: 1000px) {
+    .t-hero-media .t-bubble {
+      position: absolute;
+      top: -22px;
+      right: -14px;
+      margin: 0;
+      max-width: 300px;
       transform: rotate(2.5deg);
     }
   }
